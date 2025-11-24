@@ -162,15 +162,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/scripts/:id/reviews", isAuthenticated, async (req, res) => {
+    try {
+      const reviews = await storage.getReviewsForScript(req.params.id);
+      res.json(reviews);
+    } catch (error) {
+      console.error("Error fetching reviews:", error);
+      res.status(500).json({ message: "Failed to fetch reviews" });
+    }
+  });
+
   app.get("/api/scripts", isAuthenticated, async (req, res) => {
     try {
       const genre = req.query.genre as string | undefined;
       const sortBy = req.query.sortBy as string | undefined;
-      const scripts = await storage.getActiveScripts(genre, sortBy);
+      const search = req.query.search as string | undefined;
+      const scripts = await storage.getActiveScripts(genre, sortBy, search);
       res.json(scripts);
     } catch (error) {
       console.error("Error fetching scripts:", error);
       res.status(500).json({ message: "Failed to fetch scripts" });
+    }
+  });
+
+  app.get("/api/trending", isAuthenticated, async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 10;
+      const scripts = await storage.getTrendingScripts(limit);
+      res.json(scripts);
+    } catch (error) {
+      console.error("Error fetching trending scripts:", error);
+      res.status(500).json({ message: "Failed to fetch trending scripts" });
+    }
+  });
+
+  app.get("/api/leaderboard", isAuthenticated, async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 10;
+      const writers = await storage.getTopWriters(limit);
+      res.json(writers);
+    } catch (error) {
+      console.error("Error fetching leaderboard:", error);
+      res.status(500).json({ message: "Failed to fetch leaderboard" });
     }
   });
 
@@ -276,6 +309,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error creating review:", error);
       res.status(400).json({ message: error.message || "Failed to create review" });
+    }
+  });
+
+  // Wallet/Payout routes
+  app.get("/api/wallet/balance", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const balance = await storage.getAvailableKudosBalance(userId);
+      const stats = await storage.getUserStats(userId);
+      
+      res.json({
+        availableKudos: balance,
+        totalKudosReceived: stats?.totalKudosReceived || 0,
+        kudosCashedOut: stats?.kudosCashedOut || 0,
+        dollarValue: balance,
+      });
+    } catch (error) {
+      console.error("Error fetching wallet balance:", error);
+      res.status(500).json({ message: "Failed to fetch wallet balance" });
+    }
+  });
+
+  app.get("/api/wallet/payouts", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const payouts = await storage.getPayoutRequestsByUser(userId);
+      res.json(payouts);
+    } catch (error) {
+      console.error("Error fetching payouts:", error);
+      res.status(500).json({ message: "Failed to fetch payouts" });
+    }
+  });
+
+  app.post("/api/wallet/cashout", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { kudosAmount } = req.body;
+
+      if (!kudosAmount || kudosAmount < 1) {
+        return res.status(400).json({ message: "Invalid kudos amount" });
+      }
+
+      const result = await storage.processCashoutTransaction(userId, kudosAmount);
+      
+      if (!result.success) {
+        return res.status(400).json({ message: result.error });
+      }
+
+      res.json({
+        payout: result.payout,
+        message: `Successfully requested cashout of ${kudosAmount} kudos ($${kudosAmount})`,
+      });
+    } catch (error: any) {
+      console.error("Error processing cashout:", error);
+      res.status(400).json({ message: error.message || "Failed to process cashout" });
     }
   });
 

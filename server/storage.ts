@@ -3,6 +3,7 @@ import {
   scripts,
   reviews,
   userStats,
+  payoutRequests,
   type User,
   type UpsertUser,
   type Script,
@@ -11,6 +12,8 @@ import {
   type InsertReview,
   type UserStats,
   type InsertUserStats,
+  type PayoutRequest,
+  type InsertPayoutRequest,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, sql, and } from "drizzle-orm";
@@ -25,7 +28,7 @@ export interface IStorage {
   getScript(id: string): Promise<Script | undefined>;
   getScriptWithUser(id: string): Promise<(Script & { user: User }) | undefined>;
   getScriptsByUser(userId: string): Promise<Script[]>;
-  getActiveScripts(genre?: string, sortBy?: string): Promise<(Script & { user: User })[]>;
+  getActiveScripts(genre?: string, sortBy?: string, search?: string): Promise<(Script & { user: User })[]>;
   updateScriptStatus(id: string, status: string): Promise<void>;
   updateScriptKudos(id: string, kudos: number): Promise<void>;
 
@@ -94,7 +97,7 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(scripts).where(eq(scripts.userId, userId)).orderBy(asc(scripts.createdAt));
   }
 
-  async getActiveScripts(genre?: string, sortBy: string = "kudos"): Promise<(Script & { user: User })[]> {
+  async getActiveScripts(genre?: string, sortBy: string = "kudos", search?: string): Promise<(Script & { user: User })[]> {
     let conditions = [eq(scripts.status, "active")];
     
     if (genre && genre !== "All") {
@@ -115,7 +118,20 @@ export class DatabaseStorage implements IStorage {
       query = query.orderBy(sql`RANDOM()`) as any;
     }
 
-    const result = await query;
+    let result = await query;
+    
+    if (search && search.trim()) {
+      const searchLower = search.toLowerCase().trim();
+      result = result.filter((r) => {
+        const titleMatch = r.scripts.title.toLowerCase().includes(searchLower);
+        const genreMatch = r.scripts.genre.toLowerCase().includes(searchLower);
+        const loglineMatch = r.scripts.logline?.toLowerCase().includes(searchLower);
+        const firstNameMatch = r.users?.firstName?.toLowerCase().includes(searchLower);
+        const lastNameMatch = r.users?.lastName?.toLowerCase().includes(searchLower);
+        const emailMatch = r.users?.email?.toLowerCase().includes(searchLower);
+        return titleMatch || genreMatch || loglineMatch || firstNameMatch || lastNameMatch || emailMatch;
+      });
+    }
     
     return result
       .filter((r) => r.users !== null)
@@ -164,6 +180,55 @@ export class DatabaseStorage implements IStorage {
     return result.length > 0;
   }
 
+  async getReviewsForScript(scriptId: string): Promise<(Review & { reviewer: User })[]> {
+    const result = await db
+      .select()
+      .from(reviews)
+      .leftJoin(users, eq(reviews.reviewerId, users.id))
+      .where(eq(reviews.scriptId, scriptId))
+      .orderBy(desc(reviews.createdAt));
+    
+    return result
+      .filter((r) => r.users !== null)
+      .map((r) => ({
+        ...r.reviews,
+        reviewer: r.users!,
+      }));
+  }
+
+  async getTrendingScripts(limit: number = 10): Promise<(Script & { user: User })[]> {
+    const result = await db
+      .select()
+      .from(scripts)
+      .leftJoin(users, eq(scripts.userId, users.id))
+      .where(eq(scripts.status, "active"))
+      .orderBy(desc(scripts.totalKudosReceived))
+      .limit(limit);
+    
+    return result
+      .filter((r) => r.users !== null)
+      .map((r) => ({
+        ...r.scripts,
+        user: r.users!,
+      }));
+  }
+
+  async getTopWriters(limit: number = 10): Promise<(UserStats & { user: User })[]> {
+    const result = await db
+      .select()
+      .from(userStats)
+      .leftJoin(users, eq(userStats.userId, users.id))
+      .orderBy(desc(userStats.totalKudosReceived))
+      .limit(limit);
+    
+    return result
+      .filter((r) => r.users !== null && r.user_stats.totalKudosReceived > 0)
+      .map((r) => ({
+        ...r.user_stats,
+        user: r.users!,
+      }));
+  }
+
   // User stats operations
   async getUserStats(userId: string): Promise<UserStats | undefined> {
     const [stats] = await db.select().from(userStats).where(eq(userStats.userId, userId));
@@ -192,6 +257,68 @@ export class DatabaseStorage implements IStorage {
         updatedAt: new Date(),
       })
       .where(eq(userStats.userId, userId));
+  }
+
+  // Payout operations
+  async createPayoutRequest(request: InsertPayoutRequest): Promise<PayoutRequest> {
+    const [payout] = await db.insert(payoutRequests).values(request).returning();
+    return payout;
+  }
+
+  async getPayoutRequestsByUser(userId: string): Promise<PayoutRequest[]> {
+    return await db
+      .select()
+      .from(payoutRequests)
+      .where(eq(payoutRequests.userId, userId))
+      .orderBy(desc(payoutRequests.createdAt));
+  }
+
+  async updatePayoutRequest(id: string, updates: Partial<PayoutRequest>): Promise<void> {
+    await db.update(payoutRequests).set(updates).where(eq(payoutRequests.id, id));
+  }
+
+  async getAvailableKudosBalance(userId: string): Promise<number> {
+    const stats = await this.getUserStats(userId);
+    if (!stats) return 0;
+    return stats.totalKudosReceived - stats.kudosCashedOut;
+  }
+
+  async processCashoutTransaction(userId: string, kudosAmount: number): Promise<{ success: boolean; payout?: PayoutRequest; error?: string }> {
+    return await db.transaction(async (tx) => {
+      const [stats] = await tx
+        .select()
+        .from(userStats)
+        .where(eq(userStats.userId, userId))
+        .for("update");
+
+      if (!stats) {
+        return { success: false, error: "User stats not found" };
+      }
+
+      const availableBalance = stats.totalKudosReceived - stats.kudosCashedOut;
+      if (kudosAmount > availableBalance) {
+        return { success: false, error: "Insufficient kudos balance" };
+      }
+
+      const [payout] = await tx
+        .insert(payoutRequests)
+        .values({
+          userId,
+          kudosAmount,
+          dollarAmount: kudosAmount,
+        })
+        .returning();
+
+      await tx
+        .update(userStats)
+        .set({
+          kudosCashedOut: sql`${userStats.kudosCashedOut} + ${kudosAmount}`,
+          updatedAt: new Date(),
+        })
+        .where(eq(userStats.userId, userId));
+
+      return { success: true, payout };
+    });
   }
 }
 

@@ -11,6 +11,8 @@ import Home from "@/pages/home";
 import UploadPage from "@/pages/upload";
 import BrowsePage from "@/pages/browse";
 import ReadPage from "@/pages/read";
+import WalletPage from "@/pages/wallet";
+import LeaderboardPage from "@/pages/leaderboard";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -27,6 +29,8 @@ function Router() {
             <Route path="/upload" component={UploadPage} />
             <Route path="/browse" component={BrowsePage} />
             <Route path="/read/:id" component={ReadPage} />
+            <Route path="/wallet" component={WalletPage} />
+            <Route path="/leaderboard" component={LeaderboardPage} />
           </>
         )}
         <Route component={NotFound} />

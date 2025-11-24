@@ -52,7 +52,12 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 
 ### UserStats
 - userId, kudosToDistribute, reviewsCompleted
-- scriptsUploaded, totalKudosReceived
+- scriptsUploaded, totalKudosReceived, kudosCashedOut
+
+### PayoutRequests
+- id, userId, kudosAmount, dollarAmount
+- status (pending, completed, failed), stripePayoutId
+- createdAt, processedAt
 
 ### Sessions
 - Required for Replit Auth session management
@@ -82,6 +87,7 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 - **Upload** (`/upload`): Script upload form with file uploader
 - **Browse** (`/browse`): Grid of active scripts with filters and sorting
 - **Read** (`/read/:id`): Script reader with review panel and kudos distribution
+- **Wallet** (`/wallet`): Kudos-to-cash conversion at $1 per kudos with payout history
 
 ## Design Guidelines
 

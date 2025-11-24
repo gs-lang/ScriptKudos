@@ -10,11 +10,15 @@ import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Award, FileText, Send } from "lucide-react";
+import { ArrowLeft, Award, FileText, Send, Download, ExternalLink } from "lucide-react";
 import { useLocation } from "wouter";
-import type { Script, User, UserStats } from "@shared/schema";
+import type { Script, User, UserStats, Review } from "@shared/schema";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Separator } from "@/components/ui/separator";
+import { MessageSquare, Star } from "lucide-react";
 
 type ScriptWithUser = Script & { user: User };
+type ReviewWithUser = Review & { reviewer: User };
 
 export default function ReadPage({ params }: { params: { id: string } }) {
   const { isLoading: authLoading, isAuthenticated } = useAuth();
@@ -47,13 +51,25 @@ export default function ReadPage({ params }: { params: { id: string } }) {
     enabled: isAuthenticated,
   });
 
+  const { data: reviews } = useQuery<ReviewWithUser[]>({
+    queryKey: ["/api/scripts", params.id, "reviews"],
+    enabled: isAuthenticated && !!params.id,
+  });
+
   const submitReviewMutation = useMutation({
     mutationFn: async (data: { scriptId: string; kudosGiven: number; reviewText?: string }) => {
       return await apiRequest("POST", "/api/reviews", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/scripts"] });
+      queryClient.invalidateQueries({
+        predicate: (query) => {
+          const key = query.queryKey[0];
+          return typeof key === "string" && key.startsWith("/api/scripts");
+        },
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/trending"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/leaderboard"] });
       toast({
         title: "Review submitted!",
         description: `You distributed ${kudosValue[0]} kudos to this script.`,
@@ -195,21 +211,98 @@ export default function ReadPage({ params }: { params: { id: string } }) {
           {/* Script Content */}
           <div className="lg:col-span-2">
             <Card data-testid="card-script-content">
-              <CardHeader>
-                <CardTitle>Script Preview</CardTitle>
+              <CardHeader className="flex flex-row items-center justify-between gap-4">
+                <CardTitle>Script Reader</CardTitle>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => window.open(script.filePath, '_blank')}
+                    data-testid="button-open-script"
+                  >
+                    <ExternalLink className="w-4 h-4 mr-2" />
+                    Open
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    asChild
+                    data-testid="button-download-script"
+                  >
+                    <a href={script.filePath} download>
+                      <Download className="w-4 h-4 mr-2" />
+                      Download
+                    </a>
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent>
-                <div className="bg-muted/50 rounded-md p-8 font-mono text-sm leading-relaxed">
-                  <p className="text-muted-foreground mb-8 text-center">
-                    Script file: {script.filePath}
-                  </p>
-                  <div className="text-center text-muted-foreground space-y-4">
-                    <p>Full script viewing is available.</p>
-                    <p className="text-xs">
-                      In a production app, the script content would be displayed here using a PDF viewer or text renderer.
-                    </p>
-                  </div>
+                <div className="bg-muted/30 rounded-lg border">
+                  <iframe
+                    src={script.filePath}
+                    className="w-full h-[600px] rounded-lg"
+                    title={`Script: ${script.title}`}
+                    data-testid="iframe-script-viewer"
+                  />
                 </div>
+                <p className="text-xs text-muted-foreground mt-4 text-center">
+                  If the script doesn't display properly, use the Open or Download buttons above.
+                </p>
+              </CardContent>
+            </Card>
+
+            {/* Reviews Section */}
+            <Card className="mt-6" data-testid="card-reviews">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5" />
+                  Reviews ({reviews?.length || 0})
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {reviews && reviews.length > 0 ? (
+                  <div className="space-y-6">
+                    {reviews.map((review) => (
+                      <div key={review.id} data-testid={`review-item-${review.id}`}>
+                        <div className="flex items-start gap-4">
+                          <Avatar className="w-10 h-10">
+                            <AvatarImage src={review.reviewer.profileImageUrl || undefined} />
+                            <AvatarFallback className="bg-primary/10 text-primary text-sm">
+                              {(review.reviewer.firstName?.[0] || review.reviewer.email?.[0] || "?").toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 space-y-2">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <p className="font-medium">
+                                  {review.reviewer.firstName && review.reviewer.lastName
+                                    ? `${review.reviewer.firstName} ${review.reviewer.lastName}`
+                                    : review.reviewer.firstName || review.reviewer.email?.split("@")[0] || "Anonymous"}
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                  {new Date(review.createdAt).toLocaleDateString()}
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-1 bg-primary/10 px-3 py-1 rounded-full">
+                                <Star className="w-4 h-4 text-primary fill-primary" />
+                                <span className="font-semibold text-primary">{review.kudosGiven}</span>
+                              </div>
+                            </div>
+                            {review.reviewText && (
+                              <p className="text-sm leading-relaxed">{review.reviewText}</p>
+                            )}
+                          </div>
+                        </div>
+                        <Separator className="mt-6" />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <MessageSquare className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                    <p>No reviews yet. Be the first to review this script!</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>

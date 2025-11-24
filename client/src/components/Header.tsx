@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Award, FileText, Home, LogOut, Upload, User } from "lucide-react";
+import { FileText, Home, LogOut, Trophy, Upload, Wallet } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 export function Header() {
@@ -65,6 +65,26 @@ export function Header() {
                 Upload
               </Button>
             </Link>
+            <Link href="/wallet">
+              <Button
+                variant={location === "/wallet" ? "secondary" : "ghost"}
+                className="gap-2"
+                data-testid="nav-wallet"
+              >
+                <Wallet className="w-4 h-4" />
+                Wallet
+              </Button>
+            </Link>
+            <Link href="/leaderboard">
+              <Button
+                variant={location === "/leaderboard" ? "secondary" : "ghost"}
+                className="gap-2"
+                data-testid="nav-leaderboard"
+              >
+                <Trophy className="w-4 h-4" />
+                Leaderboard
+              </Button>
+            </Link>
           </nav>
         </div>
 
@@ -112,6 +132,22 @@ export function Header() {
                   </div>
                 </Link>
               </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/wallet">
+                  <div className="flex items-center gap-2 w-full cursor-pointer" data-testid="menu-wallet">
+                    <Wallet className="w-4 h-4" />
+                    Wallet
+                  </div>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/leaderboard">
+                  <div className="flex items-center gap-2 w-full cursor-pointer" data-testid="menu-leaderboard">
+                    <Trophy className="w-4 h-4" />
+                    Leaderboard
+                  </div>
+                </Link>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => window.location.href = "/api/logout"}
@@ -155,6 +191,26 @@ export function Header() {
           >
             <Upload className="w-4 h-4" />
             <span className="text-xs">Upload</span>
+          </Button>
+        </Link>
+        <Link href="/wallet">
+          <Button
+            variant={location === "/wallet" ? "secondary" : "ghost"}
+            size="sm"
+            className="gap-1"
+          >
+            <Wallet className="w-4 h-4" />
+            <span className="text-xs">Wallet</span>
+          </Button>
+        </Link>
+        <Link href="/leaderboard">
+          <Button
+            variant={location === "/leaderboard" ? "secondary" : "ghost"}
+            size="sm"
+            className="gap-1"
+          >
+            <Trophy className="w-4 h-4" />
+            <span className="text-xs">Top</span>
           </Button>
         </Link>
       </div>

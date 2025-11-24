@@ -104,6 +104,7 @@ export const userStats = pgTable("user_stats", {
   reviewsCompleted: integer("reviews_completed").notNull().default(0),
   scriptsUploaded: integer("scripts_uploaded").notNull().default(0),
   totalKudosReceived: integer("total_kudos_received").notNull().default(0),
+  kudosCashedOut: integer("kudos_cashed_out").notNull().default(0),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
@@ -116,3 +117,33 @@ export const userStatsRelations = relations(userStats, ({ one }) => ({
 
 export type UserStats = typeof userStats.$inferSelect;
 export type InsertUserStats = typeof userStats.$inferInsert;
+
+// Payout requests table
+export const payoutRequests = pgTable("payout_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  kudosAmount: integer("kudos_amount").notNull(),
+  dollarAmount: integer("dollar_amount").notNull(),
+  status: varchar("status", { length: 50 }).notNull().default("pending"),
+  stripePayoutId: varchar("stripe_payout_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  processedAt: timestamp("processed_at"),
+});
+
+export const payoutRequestsRelations = relations(payoutRequests, ({ one }) => ({
+  user: one(users, {
+    fields: [payoutRequests.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertPayoutRequestSchema = createInsertSchema(payoutRequests).omit({
+  id: true,
+  status: true,
+  stripePayoutId: true,
+  createdAt: true,
+  processedAt: true,
+});
+
+export type InsertPayoutRequest = z.infer<typeof insertPayoutRequestSchema>;
+export type PayoutRequest = typeof payoutRequests.$inferSelect;

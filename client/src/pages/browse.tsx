@@ -6,7 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Award, FileText, Filter } from "lucide-react";
+import { Award, FileText, Filter, Search, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { Link } from "wouter";
 import type { Script, User } from "@shared/schema";
 
@@ -24,6 +25,15 @@ export default function BrowsePage() {
   const { toast } = useToast();
   const [selectedGenre, setSelectedGenre] = useState("All");
   const [sortBy, setSortBy] = useState("kudos");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -38,8 +48,10 @@ export default function BrowsePage() {
     }
   }, [isAuthenticated, authLoading, toast]);
 
+  const scriptsQueryUrl = `/api/scripts?genre=${encodeURIComponent(selectedGenre)}&sortBy=${encodeURIComponent(sortBy)}${debouncedSearch ? `&search=${encodeURIComponent(debouncedSearch)}` : ""}`;
+
   const { data: scripts = [], isLoading } = useQuery<ScriptWithUser[]>({
-    queryKey: ["/api/scripts", selectedGenre, sortBy],
+    queryKey: [scriptsQueryUrl],
     enabled: isAuthenticated,
   });
 
@@ -60,9 +72,34 @@ export default function BrowsePage() {
           </p>
         </div>
 
-        {/* Filters */}
+        {/* Search and Filters */}
         <Card className="mb-8" data-testid="card-filters">
-          <CardContent className="p-6">
+          <CardContent className="p-6 space-y-4">
+            {/* Search Bar */}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Search by title, genre, or writer name..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 pr-10"
+                data-testid="input-search"
+              />
+              {searchQuery && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"
+                  onClick={() => setSearchQuery("")}
+                  data-testid="button-clear-search"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
+
+            {/* Genre and Sort Filters */}
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2">
                 <Filter className="w-5 h-5 text-muted-foreground" />
@@ -98,6 +135,20 @@ export default function BrowsePage() {
                 </Select>
               </div>
             </div>
+
+            {/* Active Search Display */}
+            {debouncedSearch && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span>Showing results for:</span>
+                <Badge variant="secondary" className="gap-1">
+                  "{debouncedSearch}"
+                  <X
+                    className="w-3 h-3 cursor-pointer hover:text-foreground"
+                    onClick={() => setSearchQuery("")}
+                  />
+                </Badge>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -112,10 +163,27 @@ export default function BrowsePage() {
           <Card>
             <CardContent className="py-16 text-center">
               <FileText className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-              <p className="text-lg text-muted-foreground mb-2">No scripts available</p>
+              <p className="text-lg text-muted-foreground mb-2">No scripts found</p>
               <p className="text-sm text-muted-foreground">
-                {selectedGenre !== "All" ? "Try selecting a different genre" : "Check back later for new submissions"}
+                {debouncedSearch
+                  ? `No results for "${debouncedSearch}". Try a different search term.`
+                  : selectedGenre !== "All"
+                  ? "Try selecting a different genre"
+                  : "Check back later for new submissions"}
               </p>
+              {(debouncedSearch || selectedGenre !== "All") && (
+                <Button
+                  variant="outline"
+                  className="mt-4"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSelectedGenre("All");
+                  }}
+                  data-testid="button-clear-filters"
+                >
+                  Clear all filters
+                </Button>
+              )}
             </CardContent>
           </Card>
         ) : (
