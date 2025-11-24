@@ -147,3 +147,26 @@ export const insertPayoutRequestSchema = createInsertSchema(payoutRequests).omit
 
 export type InsertPayoutRequest = z.infer<typeof insertPayoutRequestSchema>;
 export type PayoutRequest = typeof payoutRequests.$inferSelect;
+
+// Upload payments table - tracks $100 payments for screenplay uploads
+export const uploadPayments = pgTable("upload_payments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  stripeSessionId: varchar("stripe_session_id").unique(),
+  stripePaymentIntentId: varchar("stripe_payment_intent_id"),
+  amount: integer("amount").notNull().default(10000), // $100 in cents
+  status: varchar("status", { length: 50 }).notNull().default("pending"), // pending, completed, failed
+  used: integer("used").notNull().default(0), // 0 = unused, 1 = used for upload
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const uploadPaymentsRelations = relations(uploadPayments, ({ one }) => ({
+  user: one(users, {
+    fields: [uploadPayments.userId],
+    references: [users.id],
+  }),
+}));
+
+export type UploadPayment = typeof uploadPayments.$inferSelect;
+export type InsertUploadPayment = typeof uploadPayments.$inferInsert;

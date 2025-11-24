@@ -6,11 +6,13 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 
 ## Core Mechanics
 
-1. **Upload Script**: Writers upload their screenplay and receive 50 kudos to distribute. Script enters "pending_review" status
-2. **Review Scripts**: Writers must review exactly 5 other scripts and distribute all 50 kudos (1-10 kudos per review). Cannot review own scripts
-3. **Activation**: Once a writer completes 5 reviews AND distributes all 50 kudos (reaching 0 remaining), their oldest pending script becomes active and visible to the community. Review counter resets for next script
-4. **Recognition**: Active scripts can receive kudos from other writers, building reputation
-5. **Multiple Scripts**: Writers can upload multiple scripts. Each script requires its own set of 5 reviews + 50 kudos to activate
+1. **Pay to Upload**: Writers pay $100 via Stripe to unlock the ability to upload a screenplay
+2. **Upload Script**: After payment, writers upload their screenplay and receive 50 kudos to distribute. Script enters "pending_review" status
+3. **Review Scripts**: Writers must review exactly 5 other scripts and distribute all 50 kudos (1-10 kudos per review). Cannot review own scripts
+4. **Activation**: Once a writer completes 5 reviews AND distributes all 50 kudos (reaching 0 remaining), their oldest pending script becomes active and visible to the community. Review counter resets for next script
+5. **Recognition**: Active scripts can receive kudos from other writers, building reputation
+6. **Kudos-to-Cash**: Kudos can be exchanged 1:1 for dollars at any time via the Wallet page
+7. **Multiple Scripts**: Writers can upload multiple scripts. Each script requires its own $100 payment + 5 reviews + 50 kudos distribution to activate
 
 ## Technical Stack
 
@@ -59,6 +61,11 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 - status (pending, completed, failed), stripePayoutId
 - createdAt, processedAt
 
+### UploadPayments
+- id, userId, stripeSessionId, stripePaymentIntentId
+- amount (in cents), status (pending, completed, failed)
+- used (0 or 1), createdAt, completedAt
+
 ### Sessions
 - Required for Replit Auth session management
 
@@ -68,17 +75,19 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 1. Land on marketing page
 2. Click "Get Started" → Replit Auth login
 3. Redirected to dashboard (empty state)
-4. Upload first script → Receive 50 kudos
-5. Browse available scripts
-6. Read and review 5 scripts (distribute 50 kudos)
-7. Script becomes active and visible to community
+4. Go to Upload → Pay $100 via Stripe checkout
+5. After payment verification, upload screenplay
+6. Receive 50 kudos to distribute
+7. Browse available scripts
+8. Read and review 5 scripts (distribute 50 kudos)
+9. Script becomes active and visible to community
 
 ### Returning User Journey
 1. Login → Dashboard
 2. View stats: kudos to distribute, reviews completed, kudos received
 3. See uploaded scripts with status badges
 4. Continue reviewing if pending, or browse for new scripts
-5. Upload additional scripts (each grants 50 new kudos)
+5. Upload additional scripts (requires $100 payment each)
 
 ## Pages
 
@@ -121,6 +130,10 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 - 2024-11-24: Improved script reader with iframe viewer, open in new tab, and download buttons
 - 2024-11-24: Added leaderboard page with trending scripts and top writers rankings
 - 2024-11-24: Added search functionality for scripts by title, genre, logline, or writer name
+- 2024-11-24: Added $100 upload payment requirement with Stripe checkout integration
+  - Uses transactional flow to prevent double-spending or race conditions
+  - Payment verification validates session ownership before marking complete
+  - Script creation atomically consumes payment and updates stats
 
 ## User Preferences
 

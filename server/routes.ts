@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { insertScriptSchema, insertReviewSchema } from "@shared/schema";
+import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -103,35 +104,138 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Payment routes for upload fee
+  app.get("/api/upload-payment/status", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const unusedPayment = await storage.getUnusedUploadPayment(userId);
+      res.json({
+        hasPayment: !!unusedPayment,
+        paymentId: unusedPayment?.id || null,
+      });
+    } catch (error) {
+      console.error("Error checking payment status:", error);
+      res.status(500).json({ message: "Failed to check payment status" });
+    }
+  });
+
+  app.post("/api/upload-payment/create-checkout", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const stripe = await getUncachableStripeClient();
+      
+      // Get the base URL for redirects
+      const baseUrl = `${req.protocol}://${req.get('host')}`;
+      
+      // Create Stripe checkout session for $100
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ['card'],
+        line_items: [
+          {
+            price_data: {
+              currency: 'usd',
+              product_data: {
+                name: 'Screenplay Upload Fee',
+                description: 'Upload your screenplay and receive 50 kudos to distribute',
+              },
+              unit_amount: 10000, // $100 in cents
+            },
+            quantity: 1,
+          },
+        ],
+        mode: 'payment',
+        success_url: `${baseUrl}/upload?payment_success=true&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${baseUrl}/upload?payment_cancelled=true`,
+        metadata: {
+          userId,
+          type: 'upload_fee',
+        },
+      });
+
+      // Store the pending payment
+      await storage.createUploadPayment({
+        userId,
+        stripeSessionId: session.id,
+        amount: 10000,
+        status: "pending",
+      });
+
+      res.json({ checkoutUrl: session.url, sessionId: session.id });
+    } catch (error) {
+      console.error("Error creating checkout session:", error);
+      res.status(500).json({ message: "Failed to create checkout session" });
+    }
+  });
+
+  app.post("/api/upload-payment/verify", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { sessionId } = req.body;
+      
+      if (!sessionId) {
+        return res.status(400).json({ message: "Session ID required" });
+      }
+
+      // First check that this payment record exists and belongs to this user
+      const existingPayment = await storage.getUploadPaymentBySessionId(sessionId);
+      if (!existingPayment) {
+        return res.status(404).json({ message: "Payment record not found" });
+      }
+      if (existingPayment.userId !== userId) {
+        return res.status(403).json({ message: "Payment does not belong to this user" });
+      }
+      if (existingPayment.status !== "pending") {
+        return res.json({ success: true, message: "Payment already verified" });
+      }
+
+      const stripe = await getUncachableStripeClient();
+      const session = await stripe.checkout.sessions.retrieve(sessionId);
+      
+      // Verify session metadata matches the authenticated user
+      if (session.metadata?.userId !== userId) {
+        return res.status(403).json({ message: "Session does not belong to this user" });
+      }
+      
+      if (session.payment_status === 'paid') {
+        // Mark payment as completed
+        await storage.markUploadPaymentComplete(sessionId, session.payment_intent as string);
+        res.json({ success: true, message: "Payment verified" });
+      } else {
+        res.json({ success: false, message: "Payment not completed" });
+      }
+    } catch (error) {
+      console.error("Error verifying payment:", error);
+      res.status(500).json({ message: "Failed to verify payment" });
+    }
+  });
+
   // Script routes
   app.post("/api/scripts", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+
+      // Check for valid unused payment
+      const unusedPayment = await storage.getUnusedUploadPayment(userId);
+      if (!unusedPayment) {
+        return res.status(402).json({ 
+          message: "Payment required. Please pay $100 to upload a screenplay.",
+          requiresPayment: true 
+        });
+      }
+
       const validatedData = insertScriptSchema.parse({
         ...req.body,
         userId,
       });
 
-      const script = await storage.createScript(validatedData);
-
-      // Give user 50 kudos and increment scripts uploaded
-      let userStatsData = await storage.getUserStats(userId);
-      if (!userStatsData) {
-        userStatsData = await storage.createUserStats({
-          userId,
-          kudosToDistribute: 50,
-          reviewsCompleted: 0,
-          scriptsUploaded: 1,
-          totalKudosReceived: 0,
-        });
-      } else {
-        await storage.updateUserStats(userId, {
-          kudosToDistribute: userStatsData.kudosToDistribute + 50,
-          scriptsUploaded: userStatsData.scriptsUploaded + 1,
-        });
+      // Use transactional method to create script, mark payment used, and update stats atomically
+      const result = await storage.createScriptWithPayment(validatedData, unusedPayment.id);
+      
+      if (!result.success) {
+        return res.status(400).json({ message: result.error || "Failed to create script" });
       }
 
-      res.json(script);
+      res.json(result.script);
     } catch (error: any) {
       console.error("Error creating script:", error);
       res.status(400).json({ message: error.message || "Failed to create script" });

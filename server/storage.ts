@@ -4,6 +4,7 @@ import {
   reviews,
   userStats,
   payoutRequests,
+  uploadPayments,
   type User,
   type UpsertUser,
   type Script,
@@ -14,6 +15,8 @@ import {
   type InsertUserStats,
   type PayoutRequest,
   type InsertPayoutRequest,
+  type UploadPayment,
+  type InsertUploadPayment,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, sql, and } from "drizzle-orm";
@@ -43,6 +46,13 @@ export interface IStorage {
   createUserStats(stats: InsertUserStats): Promise<UserStats>;
   updateUserStats(userId: string, updates: Partial<UserStats>): Promise<void>;
   incrementUserStatsField(userId: string, field: keyof UserStats, amount: number): Promise<void>;
+
+  // Upload payment operations
+  createUploadPayment(payment: InsertUploadPayment): Promise<UploadPayment>;
+  getUploadPaymentBySessionId(sessionId: string): Promise<UploadPayment | undefined>;
+  getUnusedUploadPayment(userId: string): Promise<UploadPayment | undefined>;
+  markUploadPaymentComplete(sessionId: string, paymentIntentId: string): Promise<void>;
+  markUploadPaymentUsed(paymentId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -318,6 +328,109 @@ export class DatabaseStorage implements IStorage {
         .where(eq(userStats.userId, userId));
 
       return { success: true, payout };
+    });
+  }
+
+  // Upload payment operations
+  async createUploadPayment(paymentData: InsertUploadPayment): Promise<UploadPayment> {
+    const [payment] = await db.insert(uploadPayments).values(paymentData).returning();
+    return payment;
+  }
+
+  async getUploadPaymentBySessionId(sessionId: string): Promise<UploadPayment | undefined> {
+    const [payment] = await db
+      .select()
+      .from(uploadPayments)
+      .where(eq(uploadPayments.stripeSessionId, sessionId));
+    return payment;
+  }
+
+  async getUnusedUploadPayment(userId: string): Promise<UploadPayment | undefined> {
+    const [payment] = await db
+      .select()
+      .from(uploadPayments)
+      .where(and(
+        eq(uploadPayments.userId, userId),
+        eq(uploadPayments.status, "completed"),
+        eq(uploadPayments.used, 0)
+      ))
+      .orderBy(asc(uploadPayments.createdAt));
+    return payment;
+  }
+
+  async markUploadPaymentComplete(sessionId: string, paymentIntentId: string): Promise<void> {
+    await db
+      .update(uploadPayments)
+      .set({
+        status: "completed",
+        stripePaymentIntentId: paymentIntentId,
+        completedAt: new Date(),
+      })
+      .where(eq(uploadPayments.stripeSessionId, sessionId));
+  }
+
+  async markUploadPaymentUsed(paymentId: string): Promise<void> {
+    await db
+      .update(uploadPayments)
+      .set({ used: 1 })
+      .where(eq(uploadPayments.id, paymentId));
+  }
+
+  async createScriptWithPayment(
+    scriptData: InsertScript, 
+    paymentId: string
+  ): Promise<{ success: boolean; script?: Script; error?: string }> {
+    return await db.transaction(async (tx) => {
+      // Lock and verify the payment is still unused
+      const [payment] = await tx
+        .select()
+        .from(uploadPayments)
+        .where(and(
+          eq(uploadPayments.id, paymentId),
+          eq(uploadPayments.status, "completed"),
+          eq(uploadPayments.used, 0)
+        ))
+        .for("update");
+
+      if (!payment) {
+        return { success: false, error: "Valid payment not found or already used" };
+      }
+
+      // Create the script
+      const [script] = await tx.insert(scripts).values(scriptData).returning();
+
+      // Mark payment as used
+      await tx
+        .update(uploadPayments)
+        .set({ used: 1 })
+        .where(eq(uploadPayments.id, paymentId));
+
+      // Update user stats
+      const [existingStats] = await tx
+        .select()
+        .from(userStats)
+        .where(eq(userStats.userId, scriptData.userId));
+
+      if (!existingStats) {
+        await tx.insert(userStats).values({
+          userId: scriptData.userId,
+          kudosToDistribute: 50,
+          reviewsCompleted: 0,
+          scriptsUploaded: 1,
+          totalKudosReceived: 0,
+        });
+      } else {
+        await tx
+          .update(userStats)
+          .set({
+            kudosToDistribute: sql`${userStats.kudosToDistribute} + 50`,
+            scriptsUploaded: sql`${userStats.scriptsUploaded} + 1`,
+            updatedAt: new Date(),
+          })
+          .where(eq(userStats.userId, scriptData.userId));
+      }
+
+      return { success: true, script };
     });
   }
 }

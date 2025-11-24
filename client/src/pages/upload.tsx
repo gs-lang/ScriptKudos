@@ -3,17 +3,17 @@ import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Upload, FileText, CheckCircle2 } from "lucide-react";
-import { useLocation } from "wouter";
+import { Upload, FileText, CheckCircle2, CreditCard, Award, Loader2 } from "lucide-react";
+import { useLocation, useSearch } from "wouter";
 import { insertScriptSchema } from "@shared/schema";
 import { z } from "zod";
 import type { UploadResult } from "@uppy/core";
@@ -42,13 +42,25 @@ const GENRES = [
   "Documentary",
 ];
 
+type PaymentStatus = {
+  hasPayment: boolean;
+  paymentId: string | null;
+};
+
 export default function UploadPage() {
   const { isLoading: authLoading, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  const searchString = useSearch();
   const queryClient = useQueryClient();
   const [uploadedFilePath, setUploadedFilePath] = useState<string>("");
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+
+  const { data: paymentStatus, isLoading: paymentLoading, refetch: refetchPayment } = useQuery<PaymentStatus>({
+    queryKey: ["/api/upload-payment/status"],
+    enabled: isAuthenticated,
+  });
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -63,6 +75,59 @@ export default function UploadPage() {
     }
   }, [isAuthenticated, authLoading, toast]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(searchString);
+    const paymentSuccess = params.get("payment_success");
+    const sessionId = params.get("session_id");
+    const paymentCancelled = params.get("payment_cancelled");
+
+    if (paymentSuccess === "true" && sessionId) {
+      setIsProcessingPayment(true);
+      fetch("/api/upload-payment/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ sessionId }),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success) {
+            toast({
+              title: "Payment successful!",
+              description: "You can now upload your screenplay.",
+            });
+            refetchPayment();
+            setLocation("/upload", { replace: true });
+          } else {
+            toast({
+              title: "Payment verification failed",
+              description: "Please try again or contact support.",
+              variant: "destructive",
+            });
+          }
+        })
+        .catch(() => {
+          toast({
+            title: "Error",
+            description: "Failed to verify payment. Please try again.",
+            variant: "destructive",
+          });
+        })
+        .finally(() => {
+          setIsProcessingPayment(false);
+        });
+    }
+
+    if (paymentCancelled === "true") {
+      toast({
+        title: "Payment cancelled",
+        description: "You can try again when you're ready.",
+        variant: "destructive",
+      });
+      setLocation("/upload", { replace: true });
+    }
+  }, [searchString, toast, refetchPayment, setLocation]);
+
   const form = useForm<UploadFormData>({
     resolver: zodResolver(uploadFormSchema),
     defaultValues: {
@@ -74,6 +139,25 @@ export default function UploadPage() {
     },
   });
 
+  const checkoutMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/upload-payment/create-checkout", {});
+      return await response.json();
+    },
+    onSuccess: (data) => {
+      if (data.checkoutUrl) {
+        window.location.href = data.checkoutUrl;
+      }
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Checkout failed",
+        description: error.message || "Failed to create checkout session",
+        variant: "destructive",
+      });
+    },
+  });
+
   const createScriptMutation = useMutation({
     mutationFn: async (data: UploadFormData) => {
       return await apiRequest("POST", "/api/scripts", data);
@@ -81,6 +165,7 @@ export default function UploadPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/scripts/my-scripts"] });
       queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/upload-payment/status"] });
       setIsSuccess(true);
       toast({
         title: "Script uploaded successfully!",
@@ -193,6 +278,100 @@ export default function UploadPage() {
     );
   }
 
+  if (paymentLoading || isProcessingPayment) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <Card className="max-w-md w-full text-center">
+          <CardContent className="pt-12 pb-8">
+            <Loader2 className="w-12 h-12 mx-auto mb-6 animate-spin text-primary" />
+            <p className="text-muted-foreground">
+              {isProcessingPayment ? "Verifying your payment..." : "Loading..."}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!paymentStatus?.hasPayment) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="max-w-2xl mx-auto px-4 py-12">
+          <div className="mb-8 text-center">
+            <h1 className="text-4xl font-bold mb-2" data-testid="text-upload-title">
+              Upload Your Screenplay
+            </h1>
+            <p className="text-lg text-muted-foreground">
+              Join the ScriptShare community of screenwriters
+            </p>
+          </div>
+
+          <Card data-testid="card-payment-required">
+            <CardHeader className="text-center">
+              <CreditCard className="w-16 h-16 mx-auto mb-4 text-primary" />
+              <CardTitle className="text-2xl">Payment Required</CardTitle>
+              <CardDescription className="text-base">
+                To upload your screenplay, a one-time fee of $100 is required.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="bg-primary/10 rounded-lg p-6 space-y-4">
+                <h3 className="font-semibold text-lg text-center">What you get:</h3>
+                <ul className="space-y-3">
+                  <li className="flex items-start gap-3">
+                    <Award className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                    <span><strong>50 Kudos</strong> to distribute to other screenwriters</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <FileText className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                    <span>Upload your screenplay to our community</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                    <span>After reviewing 5 scripts and distributing your 50 kudos, your script becomes visible to everyone</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <Award className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                    <span>Earn kudos from other writers (redeemable for $1 each)</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="text-center">
+                <p className="text-3xl font-bold text-primary mb-2">$100</p>
+                <p className="text-sm text-muted-foreground">One-time payment per screenplay</p>
+              </div>
+
+              <Button
+                onClick={() => checkoutMutation.mutate()}
+                disabled={checkoutMutation.isPending}
+                className="w-full"
+                size="lg"
+                data-testid="button-pay-now"
+              >
+                {checkoutMutation.isPending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    <CreditCard className="w-4 h-4 mr-2" />
+                    Pay $100 & Upload Script
+                  </>
+                )}
+              </Button>
+
+              <p className="text-xs text-muted-foreground text-center">
+                Secure payment powered by Stripe
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-2xl mx-auto px-4 py-12">
@@ -212,7 +391,6 @@ export default function UploadPage() {
           <CardContent>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                {/* File Upload */}
                 <div className="space-y-2">
                   <FormLabel>Script File</FormLabel>
                   <div className="border-2 border-dashed rounded-md p-8 text-center">
