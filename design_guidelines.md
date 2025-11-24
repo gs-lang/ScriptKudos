@@ -1,0 +1,129 @@
+# Screenplay Review Platform - Design Guidelines
+
+## Design Approach
+
+**Selected Approach:** Design System (Material Design inspired) with productivity-focused patterns from Linear and Notion
+
+**Justification:** This is a utility-focused platform where efficiency, readability, and clear workflows matter most. Users need to read lengthy scripts, track review progress, and manage submissions—prioritizing function over visual flair.
+
+**Key Design Principles:**
+- Clarity in status and progress tracking
+- Reading-optimized typography for long-form script content
+- Efficient navigation between reading, reviewing, and managing
+- Trust-building through transparency of the kudos system
+
+## Typography
+
+**Font Families:**
+- Primary: Inter (UI elements, navigation, metadata)
+- Reading: Georgia or Courier New (script content - monospace for screenplay format)
+
+**Hierarchy:**
+- H1: text-4xl font-bold (page titles)
+- H2: text-2xl font-semibold (section headers)
+- H3: text-xl font-medium (card titles, script titles)
+- Body: text-base (general content)
+- Small: text-sm (metadata, timestamps, kudos counts)
+- Script text: text-base font-mono leading-relaxed (screenplay content)
+
+## Layout System
+
+**Spacing Primitives:** Tailwind units of 4, 6, 8, 12, 16, 24
+- Component padding: p-6 or p-8
+- Section spacing: space-y-8 or space-y-12
+- Card gaps: gap-6
+- Page margins: px-4 md:px-8
+
+**Container Strategy:**
+- Dashboard/Browse: max-w-7xl mx-auto
+- Script reader: max-w-4xl mx-auto (optimal reading width)
+- Upload forms: max-w-2xl mx-auto
+
+## Component Library
+
+### Navigation
+- Top navigation bar with logo, dashboard link, browse scripts, upload button, user menu
+- Active kudos balance displayed prominently in header (e.g., "50 kudos available")
+- Progress indicator showing "X/5 reviews completed" when in review mode
+
+### Dashboard Cards
+**My Scripts Card:**
+- Script title, genre tag, status badge (Pending Review / Active)
+- Kudos received count with icon
+- Upload date
+- Review progress bar (if pending)
+
+**Review Progress Card:**
+- Large progress circle showing reviews completed (X/5)
+- Remaining kudos to distribute
+- "Continue Reviewing" CTA button
+
+### Script Upload Interface
+- Drag-and-drop zone with file type indicators (PDF, FDX, TXT)
+- Form fields: Title, Genre dropdown, Logline (textarea), Writer name
+- Upload progress indicator
+- Success state showing kudos allocation confirmation
+
+### Script Reading Interface
+**Two-column layout (desktop):**
+- Left: Script content in monospace, clean reading view with line numbers
+- Right: Fixed sidebar with metadata, kudos distribution slider (1-10), review textarea, submit button
+
+**Mobile:** Stacked with floating review panel
+
+**Reading Features:**
+- Page navigation for long scripts
+- Bookmark/save position
+- Print-friendly view option
+
+### Browse Scripts Page
+**Filter Bar:** Genre chips, sort dropdown (Most Kudos, Recent, Random)
+
+**Script Grid:** 2-column cards (mobile: 1 column, desktop: 3 columns)
+- Each card: Title, genre tag, writer name, total kudos badge, brief logline excerpt, "Read & Review" button
+
+### Kudos Distribution Component
+- Slider input (1-10 range) with live preview
+- Remaining kudos counter updates in real-time
+- Visual feedback when distributing kudos (subtle animation on submission)
+
+### Status Badges
+- Pending Review: Neutral gray
+- Active: Success green indicator
+- Kudos counts: Prominent numeric badge with currency-style formatting
+
+## Animations
+**Minimal, purposeful only:**
+- Kudos submission: Brief success checkmark animation
+- Progress bar fills: Smooth transition
+- Card hover: Subtle lift (translate-y-1)
+- File upload: Progress bar animation
+
+## Images
+
+**Hero Section (Landing Page):**
+Yes, include a hero image showing a screenplay page or writers collaborating (aspirational, professional photography). Hero should be 60vh with centered headline and CTA overlaid on blurred/darkened image background.
+
+**No other decorative images needed** - focus is on script content and functionality.
+
+## Page-Specific Layouts
+
+### Landing Page (Marketing)
+1. Hero: 60vh with background image, headline "Share Your Story, Earn Recognition", CTA "Get Started", subtitle explaining kudos system
+2. How It Works: 3-step process cards (Upload → Review → Get Discovered)
+3. Value Props: 2-column grid explaining fair review system and community building
+4. CTA Section: Strong final call-to-action with signup prompt
+
+### Dashboard (Authenticated)
+- Welcome header with user name and kudos balance
+- Two-column grid: My Scripts (left 60%), Review Progress (right 40%)
+- Recent activity feed below
+- Quick action buttons: Upload New Script, Browse Scripts
+
+### Script Reader
+- Clean, distraction-free reading environment
+- Fixed header with back button, script title, progress indicator
+- Main content area with generous line-height (leading-loose)
+- Sticky review panel on desktop
+
+This design prioritizes readability, clear progress tracking, and efficient workflows for the screenplay review economy.
