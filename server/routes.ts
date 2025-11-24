@@ -1,15 +1,284 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { insertScriptSchema, insertReviewSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Auth middleware
+  await setupAuth(app);
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  // Auth routes
+  app.get("/api/auth/user", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // User stats route
+  app.get("/api/user/stats", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      let stats = await storage.getUserStats(userId);
+      
+      if (!stats) {
+        stats = await storage.createUserStats({
+          userId,
+          kudosToDistribute: 0,
+          reviewsCompleted: 0,
+          scriptsUploaded: 0,
+          totalKudosReceived: 0,
+        });
+      }
+      
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching user stats:", error);
+      res.status(500).json({ message: "Failed to fetch user stats" });
+    }
+  });
+
+  // Object storage routes
+  app.post("/api/objects/upload", isAuthenticated, async (req, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ message: "Failed to get upload URL" });
+    }
+  });
+
+  app.post("/api/scripts/set-file", isAuthenticated, async (req, res) => {
+    try {
+      if (!req.body.fileURL) {
+        return res.status(400).json({ error: "fileURL is required" });
+      }
+
+      const userId = (req as any).user.claims.sub;
+      const objectStorageService = new ObjectStorageService();
+      const filePath = await objectStorageService.trySetObjectEntityAclPolicy(
+        req.body.fileURL,
+        {
+          owner: userId,
+          visibility: "private",
+        },
+      );
+
+      res.status(200).json({ filePath });
+    } catch (error) {
+      console.error("Error setting file:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/objects/:objectPath(*)", isAuthenticated, async (req: any, res) => {
+    const userId = req.user?.claims?.sub;
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const objectFile = await objectStorageService.getObjectEntityFile(
+        req.path,
+      );
+      const canAccess = await objectStorageService.canAccessObjectEntity({
+        objectFile,
+        userId: userId,
+      });
+      if (!canAccess) {
+        return res.sendStatus(401);
+      }
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error checking object access:", error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
+  // Script routes
+  app.post("/api/scripts", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validatedData = insertScriptSchema.parse({
+        ...req.body,
+        userId,
+      });
+
+      const script = await storage.createScript(validatedData);
+
+      // Give user 50 kudos and increment scripts uploaded
+      let userStatsData = await storage.getUserStats(userId);
+      if (!userStatsData) {
+        userStatsData = await storage.createUserStats({
+          userId,
+          kudosToDistribute: 50,
+          reviewsCompleted: 0,
+          scriptsUploaded: 1,
+          totalKudosReceived: 0,
+        });
+      } else {
+        await storage.updateUserStats(userId, {
+          kudosToDistribute: userStatsData.kudosToDistribute + 50,
+          scriptsUploaded: userStatsData.scriptsUploaded + 1,
+        });
+      }
+
+      res.json(script);
+    } catch (error: any) {
+      console.error("Error creating script:", error);
+      res.status(400).json({ message: error.message || "Failed to create script" });
+    }
+  });
+
+  app.get("/api/scripts/my-scripts", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const scripts = await storage.getScriptsByUser(userId);
+      res.json(scripts);
+    } catch (error) {
+      console.error("Error fetching user scripts:", error);
+      res.status(500).json({ message: "Failed to fetch scripts" });
+    }
+  });
+
+  app.get("/api/scripts/:id", isAuthenticated, async (req, res) => {
+    try {
+      const script = await storage.getScriptWithUser(req.params.id);
+      if (!script) {
+        return res.status(404).json({ message: "Script not found" });
+      }
+      res.json(script);
+    } catch (error) {
+      console.error("Error fetching script:", error);
+      res.status(500).json({ message: "Failed to fetch script" });
+    }
+  });
+
+  app.get("/api/scripts", isAuthenticated, async (req, res) => {
+    try {
+      const genre = req.query.genre as string | undefined;
+      const sortBy = req.query.sortBy as string | undefined;
+      const scripts = await storage.getActiveScripts(genre, sortBy);
+      res.json(scripts);
+    } catch (error) {
+      console.error("Error fetching scripts:", error);
+      res.status(500).json({ message: "Failed to fetch scripts" });
+    }
+  });
+
+  // Review routes
+  app.post("/api/reviews", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validatedData = insertReviewSchema.parse({
+        ...req.body,
+        reviewerId: userId,
+      });
+
+      // Validate kudos value (1-10)
+      if (validatedData.kudosGiven < 1 || validatedData.kudosGiven > 10) {
+        return res.status(400).json({ message: "Kudos must be between 1 and 10" });
+      }
+
+      // Check if user already reviewed this script
+      const hasReviewed = await storage.hasUserReviewedScript(
+        userId,
+        validatedData.scriptId
+      );
+      if (hasReviewed) {
+        return res.status(400).json({ message: "You have already reviewed this script" });
+      }
+
+      // Don't allow reviewing own scripts
+      const script = await storage.getScript(validatedData.scriptId);
+      if (script && script.userId === userId) {
+        return res.status(400).json({ message: "You cannot review your own script" });
+      }
+
+      // Check if user has enough kudos
+      const userStatsData = await storage.getUserStats(userId);
+      if (!userStatsData || userStatsData.kudosToDistribute < validatedData.kudosGiven) {
+        return res.status(400).json({ message: "Insufficient kudos" });
+      }
+
+      // Create review
+      const review = await storage.createReview(validatedData);
+
+      // Update script kudos
+      await storage.updateScriptKudos(validatedData.scriptId, validatedData.kudosGiven);
+
+      // Update script owner's total kudos received (already have script from earlier check)
+      if (script) {
+        const scriptOwnerStats = await storage.getUserStats(script.userId);
+        if (scriptOwnerStats) {
+          await storage.incrementUserStatsField(
+            script.userId,
+            "totalKudosReceived",
+            validatedData.kudosGiven
+          );
+        } else {
+          await storage.createUserStats({
+            userId: script.userId,
+            kudosToDistribute: 0,
+            reviewsCompleted: 0,
+            scriptsUploaded: 0,
+            totalKudosReceived: validatedData.kudosGiven,
+          });
+        }
+      }
+
+      // Update reviewer's stats
+      const newKudosToDistribute = userStatsData.kudosToDistribute - validatedData.kudosGiven;
+      const newReviewsCompleted = userStatsData.reviewsCompleted + 1;
+      
+      await storage.updateUserStats(userId, {
+        kudosToDistribute: newKudosToDistribute,
+        reviewsCompleted: newReviewsCompleted,
+      });
+
+      // Activation logic: Check how many complete review batches have been done
+      // Each batch = 5 reviews. Activate one script per batch when all kudos from that batch are spent
+      const userScripts = await storage.getScriptsByUser(userId);
+      const pendingScripts = userScripts.filter(s => s.status === "pending_review");
+      const activatedScripts = userScripts.filter(s => s.status === "active");
+      
+      // Expected kudos = 50 per script uploaded
+      const expectedTotalKudos = userStatsData.scriptsUploaded * 50;
+      const kudosSpent = expectedTotalKudos - newKudosToDistribute;
+      
+      // How many complete 50-kudos batches have been spent?
+      const completedKudosBatches = Math.floor(kudosSpent / 50);
+      
+      // How many complete 5-review batches have been done?
+      const completedReviewBatches = Math.floor(newReviewsCompleted / 5);
+      
+      // Number of scripts that should be active = minimum of kudos and review batches completed
+      const shouldBeActive = Math.min(completedKudosBatches, completedReviewBatches);
+      const currentlyActive = userScripts.filter(s => s.status === "active").length;
+      const toActivate = shouldBeActive - currentlyActive;
+      
+      // Activate scripts in order of creation (oldest first)
+      if (toActivate > 0 && pendingScripts.length > 0) {
+        for (let i = 0; i < Math.min(toActivate, pendingScripts.length); i++) {
+          await storage.updateScriptStatus(pendingScripts[i].id, "active");
+        }
+      }
+
+      res.json(review);
+    } catch (error: any) {
+      console.error("Error creating review:", error);
+      res.status(400).json({ message: error.message || "Failed to create review" });
+    }
+  });
 
   const httpServer = createServer(app);
-
   return httpServer;
 }

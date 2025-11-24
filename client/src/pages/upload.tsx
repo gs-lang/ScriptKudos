@@ -1,0 +1,323 @@
+import { useAuth } from "@/hooks/useAuth";
+import { useEffect, useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Upload, FileText, CheckCircle2 } from "lucide-react";
+import { useLocation } from "wouter";
+import { insertScriptSchema } from "@shared/schema";
+import { z } from "zod";
+import type { UploadResult } from "@uppy/core";
+import { ObjectUploader } from "@/components/ObjectUploader";
+
+const uploadFormSchema = insertScriptSchema.extend({
+  title: z.string().min(1, "Title is required").max(200),
+  genre: z.string().min(1, "Genre is required"),
+  logline: z.string().min(10, "Logline must be at least 10 characters").max(500),
+});
+
+type UploadFormData = z.infer<typeof uploadFormSchema>;
+
+const GENRES = [
+  "Action",
+  "Comedy",
+  "Drama",
+  "Horror",
+  "Sci-Fi",
+  "Thriller",
+  "Romance",
+  "Fantasy",
+  "Mystery",
+  "Western",
+  "Animation",
+  "Documentary",
+];
+
+export default function UploadPage() {
+  const { isLoading: authLoading, isAuthenticated } = useAuth();
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
+  const queryClient = useQueryClient();
+  const [uploadedFilePath, setUploadedFilePath] = useState<string>("");
+  const [isSuccess, setIsSuccess] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      toast({
+        title: "Unauthorized",
+        description: "You are logged out. Logging in again...",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+    }
+  }, [isAuthenticated, authLoading, toast]);
+
+  const form = useForm<UploadFormData>({
+    resolver: zodResolver(uploadFormSchema),
+    defaultValues: {
+      title: "",
+      genre: "",
+      logline: "",
+      filePath: "",
+      userId: "",
+    },
+  });
+
+  const createScriptMutation = useMutation({
+    mutationFn: async (data: UploadFormData) => {
+      return await apiRequest("POST", "/api/scripts", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/scripts/my-scripts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
+      setIsSuccess(true);
+      toast({
+        title: "Script uploaded successfully!",
+        description: "You've received 50 kudos. Review 5 scripts to activate your script.",
+      });
+      setTimeout(() => {
+        setLocation("/");
+      }, 2000);
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Upload failed",
+        description: error.message || "Failed to upload script",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleGetUploadParameters = async () => {
+    try {
+      const response = await fetch("/api/objects/upload", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to get upload URL");
+      const { uploadURL } = await response.json();
+      return {
+        method: "PUT" as const,
+        url: uploadURL,
+      };
+    } catch (error) {
+      toast({
+        title: "Upload error",
+        description: "Failed to prepare file upload",
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  const handleUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful.length > 0) {
+      const uploadURL = result.successful[0].uploadURL as string;
+      try {
+        const response = await fetch("/api/scripts/set-file", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ fileURL: uploadURL }),
+        });
+        if (!response.ok) throw new Error("Failed to save file");
+        const { filePath } = await response.json();
+        setUploadedFilePath(filePath);
+        form.setValue("filePath", filePath);
+        toast({
+          title: "File uploaded",
+          description: "Your script file has been uploaded successfully",
+        });
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Failed to process uploaded file",
+          variant: "destructive",
+        });
+      }
+    }
+  };
+
+  const onSubmit = (data: UploadFormData) => {
+    if (!uploadedFilePath) {
+      toast({
+        title: "File required",
+        description: "Please upload your script file",
+        variant: "destructive",
+      });
+      return;
+    }
+    createScriptMutation.mutate(data);
+  };
+
+  if (authLoading || !isAuthenticated) {
+    return null;
+  }
+
+  if (isSuccess) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <Card className="max-w-md w-full text-center">
+          <CardContent className="pt-12 pb-8">
+            <CheckCircle2 className="w-16 h-16 mx-auto mb-6 text-primary" />
+            <h2 className="text-2xl font-bold mb-4">Script Uploaded!</h2>
+            <p className="text-muted-foreground mb-4">
+              You've received 50 kudos to distribute. Review 5 scripts to activate your screenplay.
+            </p>
+            <p className="text-sm text-muted-foreground">Redirecting to dashboard...</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="max-w-2xl mx-auto px-4 py-12">
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold mb-2" data-testid="text-upload-title">
+            Upload Your Screenplay
+          </h1>
+          <p className="text-lg text-muted-foreground">
+            Share your script and receive 50 kudos to distribute
+          </p>
+        </div>
+
+        <Card data-testid="card-upload-form">
+          <CardHeader>
+            <CardTitle>Script Details</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                {/* File Upload */}
+                <div className="space-y-2">
+                  <FormLabel>Script File</FormLabel>
+                  <div className="border-2 border-dashed rounded-md p-8 text-center">
+                    {uploadedFilePath ? (
+                      <div className="flex items-center justify-center gap-3 text-primary">
+                        <FileText className="w-6 h-6" />
+                        <span className="font-medium" data-testid="text-file-uploaded">File uploaded successfully</span>
+                      </div>
+                    ) : (
+                      <div>
+                        <Upload className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+                        <ObjectUploader
+                          maxNumberOfFiles={1}
+                          maxFileSize={10485760}
+                          onGetUploadParameters={handleGetUploadParameters}
+                          onComplete={handleUploadComplete}
+                        >
+                          <div className="flex items-center gap-2">
+                            <Upload className="w-4 h-4" />
+                            <span>Choose Script File</span>
+                          </div>
+                        </ObjectUploader>
+                        <p className="text-sm text-muted-foreground mt-2">
+                          PDF, TXT, or FDX (Max 10MB)
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Title</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Enter your script title"
+                          {...field}
+                          data-testid="input-title"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="genre"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Genre</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-genre">
+                            <SelectValue placeholder="Select a genre" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {GENRES.map((genre) => (
+                            <SelectItem key={genre} value={genre}>
+                              {genre}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="logline"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Logline</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder="A brief, compelling description of your screenplay (10-500 characters)"
+                          className="resize-none min-h-24"
+                          {...field}
+                          data-testid="input-logline"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={createScriptMutation.isPending || !uploadedFilePath}
+                  data-testid="button-submit-upload"
+                >
+                  {createScriptMutation.isPending ? "Uploading..." : "Upload Script"}
+                </Button>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

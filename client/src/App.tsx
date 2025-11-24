@@ -3,16 +3,35 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useAuth } from "@/hooks/useAuth";
+import { Header } from "@/components/Header";
 import NotFound from "@/pages/not-found";
+import Landing from "@/pages/landing";
+import Home from "@/pages/home";
+import UploadPage from "@/pages/upload";
+import BrowsePage from "@/pages/browse";
+import ReadPage from "@/pages/read";
 
 function Router() {
+  const { isAuthenticated, isLoading } = useAuth();
+
   return (
-    <Switch>
-      {/* Add pages below */}
-      {/* <Route path="/" component={Home}/> */}
-      {/* Fallback to 404 */}
-      <Route component={NotFound} />
-    </Switch>
+    <>
+      {isAuthenticated && <Header />}
+      <Switch>
+        {isLoading || !isAuthenticated ? (
+          <Route path="/" component={Landing} />
+        ) : (
+          <>
+            <Route path="/" component={Home} />
+            <Route path="/upload" component={UploadPage} />
+            <Route path="/browse" component={BrowsePage} />
+            <Route path="/read/:id" component={ReadPage} />
+          </>
+        )}
+        <Route component={NotFound} />
+      </Switch>
+    </>
   );
 }
 
