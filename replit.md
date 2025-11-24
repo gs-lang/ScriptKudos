@@ -85,9 +85,10 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 - **Landing** (`/`): Marketing page for logged-out users
 - **Dashboard** (`/`): Home for logged-in users with stats and script overview
 - **Upload** (`/upload`): Script upload form with file uploader
-- **Browse** (`/browse`): Grid of active scripts with filters and sorting
-- **Read** (`/read/:id`): Script reader with review panel and kudos distribution
+- **Browse** (`/browse`): Grid of active scripts with search, genre filters, and sorting
+- **Read** (`/read/:id`): Script reader with iframe viewer, review panel, and kudos distribution
 - **Wallet** (`/wallet`): Kudos-to-cash conversion at $1 per kudos with payout history
+- **Leaderboard** (`/leaderboard`): Trending scripts and top writers rankings
 
 ## Design Guidelines
 
@@ -115,6 +116,11 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 
 - 2024-11-24: Initial project setup with complete schema and frontend
 - All MVP features implemented: auth, upload, review, browse, dashboard
+- 2024-11-24: Added Stripe kudos-to-cash integration with transactional cashout flow
+- 2024-11-24: Enhanced review system with visible review text and feedback display
+- 2024-11-24: Improved script reader with iframe viewer, open in new tab, and download buttons
+- 2024-11-24: Added leaderboard page with trending scripts and top writers rankings
+- 2024-11-24: Added search functionality for scripts by title, genre, logline, or writer name
 
 ## User Preferences
 
