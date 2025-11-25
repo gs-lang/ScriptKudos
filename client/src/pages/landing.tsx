@@ -252,14 +252,15 @@ export default function Landing() {
           <p className="text-lg text-muted-foreground mb-8">
             Join a community of screenwriters committed to honest feedback and mutual growth. Write something exceptional and get paid for it.
           </p>
-          <Button
-            size="lg"
-            onClick={() => window.location.href = "/api/login"}
-            className="text-lg px-8"
-            data-testid="button-cta-signup"
-          >
-            I am ready to publish my screenplay
-          </Button>
+          <Link href="/signup">
+            <Button
+              size="lg"
+              className="text-lg px-8"
+              data-testid="button-cta-signup"
+            >
+              I am ready to publish my screenplay
+            </Button>
+          </Link>
         </div>
       </section>
     </div>
