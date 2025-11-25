@@ -195,7 +195,7 @@ export default function Landing() {
               <div className="space-y-3">
                 <p className="flex items-start gap-2">
                   <span className="text-primary font-bold">1.</span>
-                  <span className="text-muted-foreground">Other writers review your script and award 1-10 kudos based on quality</span>
+                  <span className="text-muted-foreground">Other writers review your script and award kudos based on quality</span>
                 </p>
                 <p className="flex items-start gap-2">
                   <span className="text-primary font-bold">2.</span>
