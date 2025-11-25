@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Upload, FileText, Award, TrendingUp, Star, MessageSquare, DollarSign, Eye, Users, BarChart3 } from "lucide-react";
+import { Upload, FileText, Award, TrendingUp, Star, MessageSquare, DollarSign, Eye, BarChart3, CheckCircle2, Circle } from "lucide-react";
 import { Link } from "wouter";
 import type { Script, UserStats, Review, User } from "@shared/schema";
 
@@ -15,6 +15,22 @@ interface ScriptWithStats extends Script {
   reviewCount: number;
   averageRating: number;
   recentReviews: (Review & { reviewer: User })[];
+}
+
+interface ReviewProgressData {
+  pendingScript: Script | null;
+  reviewsCompleted: number;
+  reviewsNeeded: number;
+  kudosDistributed: number;
+  kudosRemaining: number;
+  currentBatchReviews: {
+    id: string;
+    kudosGiven: number;
+    createdAt: string;
+    scriptTitle: string;
+    scriptGenre: string;
+  }[];
+  canActivate: boolean;
 }
 
 export default function Home() {
@@ -44,11 +60,15 @@ export default function Home() {
     enabled: isAuthenticated,
   });
 
+  const { data: reviewProgress, isLoading: progressLoading } = useQuery<ReviewProgressData>({
+    queryKey: ["/api/user/review-progress"],
+    enabled: isAuthenticated,
+  });
+
   if (authLoading || !isAuthenticated) {
     return null;
   }
 
-  const reviewProgress = userStats ? (userStats.reviewsCompleted / 5) * 100 : 0;
   const needsToReview = userStats && userStats.kudosToDistribute > 0;
   const totalReviews = scriptsWithStats.reduce((sum, s) => sum + s.reviewCount, 0);
   const totalKudos = scriptsWithStats.reduce((sum, s) => sum + s.totalKudosReceived, 0);
@@ -222,65 +242,81 @@ export default function Home() {
           </div>
 
           <div className="space-y-6">
-            {needsToReview && (
+            {needsToReview && reviewProgress && (
               <Card data-testid="card-review-progress" className="border-primary">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-lg flex items-center gap-2">
                     <BarChart3 className="w-5 h-5" />
                     Activation Progress
                   </CardTitle>
-                  <CardDescription>Complete reviews to activate your script</CardDescription>
+                  {reviewProgress.pendingScript && (
+                    <CardDescription>
+                      Activate: "{reviewProgress.pendingScript.title}"
+                    </CardDescription>
+                  )}
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="text-center py-4">
-                    <div className="relative w-24 h-24 mx-auto mb-3">
-                      <svg className="w-24 h-24 transform -rotate-90">
-                        <circle
-                          cx="48"
-                          cy="48"
-                          r="40"
-                          stroke="currentColor"
-                          strokeWidth="8"
-                          fill="none"
-                          className="text-muted"
-                        />
-                        <circle
-                          cx="48"
-                          cy="48"
-                          r="40"
-                          stroke="currentColor"
-                          strokeWidth="8"
-                          fill="none"
-                          strokeDasharray={`${2 * Math.PI * 40}`}
-                          strokeDashoffset={`${2 * Math.PI * 40 * (1 - reviewProgress / 100)}`}
-                          className="text-primary transition-all duration-500"
-                        />
-                      </svg>
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="text-center">
-                          <p className="text-2xl font-bold" data-testid="text-review-progress">
-                            {userStats?.reviewsCompleted || 0}
-                          </p>
-                          <p className="text-xs text-muted-foreground">/5</p>
-                        </div>
-                      </div>
+                  <div>
+                    <div className="flex justify-between text-sm mb-2">
+                      <span className="text-muted-foreground">Reviews</span>
+                      <span className="font-semibold" data-testid="text-review-count">
+                        {reviewProgress.reviewsCompleted} / 5
+                      </span>
                     </div>
-                    <p className="text-sm text-muted-foreground">Reviews Completed</p>
+                    <Progress 
+                      value={(reviewProgress.reviewsCompleted / 5) * 100} 
+                      className="h-2" 
+                    />
                   </div>
 
                   <div className="space-y-2">
+                    <p className="text-sm font-medium">Reviews Completed:</p>
+                    <div className="space-y-1">
+                      {reviewProgress.currentBatchReviews.map((review) => (
+                        <div 
+                          key={review.id} 
+                          className="flex items-center gap-2 text-sm p-2 bg-muted/50 rounded-md"
+                          data-testid={`review-item-${review.id}`}
+                        >
+                          <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
+                          <span className="flex-1 truncate">{review.scriptTitle}</span>
+                          <Badge variant="outline" className="text-xs">
+                            +{review.kudosGiven}
+                          </Badge>
+                        </div>
+                      ))}
+                      {Array.from({ length: Math.max(0, 5 - reviewProgress.reviewsCompleted) }).map((_, i) => (
+                        <div 
+                          key={`pending-${i}`} 
+                          className="flex items-center gap-2 text-sm p-2 text-muted-foreground"
+                        >
+                          <Circle className="w-4 h-4 flex-shrink-0" />
+                          <span className="italic">Review {reviewProgress.reviewsCompleted + i + 1} of 5...</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 pt-2 border-t">
                     <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Kudos to Distribute</span>
+                      <span className="text-muted-foreground">Kudos Remaining</span>
                       <span className="font-semibold" data-testid="text-kudos-remaining">
-                        {userStats?.kudosToDistribute || 0} / 50
+                        {reviewProgress.kudosRemaining} / 50
                       </span>
                     </div>
-                    <Progress value={((50 - (userStats?.kudosToDistribute || 0)) / 50) * 100} className="h-2" />
+                    <Progress 
+                      value={((50 - reviewProgress.kudosRemaining) / 50) * 100} 
+                      className="h-2" 
+                    />
                   </div>
 
                   <Link href="/browse">
                     <Button className="w-full" data-testid="button-continue-reviewing">
-                      Continue Reviewing
+                      {reviewProgress.reviewsNeeded > 0 
+                        ? `Review ${reviewProgress.reviewsNeeded} More Script${reviewProgress.reviewsNeeded > 1 ? 's' : ''}`
+                        : reviewProgress.kudosRemaining > 0 
+                          ? `Distribute ${reviewProgress.kudosRemaining} More Kudos`
+                          : 'Browse Scripts'}
                     </Button>
                   </Link>
                 </CardContent>

@@ -44,6 +44,7 @@ export interface IStorage {
   // Review operations
   createReview(review: InsertReview): Promise<Review>;
   getReviewsByReviewer(reviewerId: string): Promise<Review[]>;
+  getReviewsByReviewerWithScripts(reviewerId: string): Promise<(Review & { script: Script })[]>;
   getReviewCount(reviewerId: string): Promise<number>;
   hasUserReviewedScript(userId: string, scriptId: string): Promise<boolean>;
 
@@ -178,6 +179,22 @@ export class DatabaseStorage implements IStorage {
 
   async getReviewsByReviewer(reviewerId: string): Promise<Review[]> {
     return await db.select().from(reviews).where(eq(reviews.reviewerId, reviewerId));
+  }
+
+  async getReviewsByReviewerWithScripts(reviewerId: string): Promise<(Review & { script: Script })[]> {
+    const result = await db
+      .select()
+      .from(reviews)
+      .leftJoin(scripts, eq(reviews.scriptId, scripts.id))
+      .where(eq(reviews.reviewerId, reviewerId))
+      .orderBy(desc(reviews.createdAt));
+    
+    return result
+      .filter((r) => r.scripts !== null)
+      .map((r) => ({
+        ...r.reviews,
+        script: r.scripts!,
+      }));
   }
 
   async getReviewCount(reviewerId: string): Promise<number> {

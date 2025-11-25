@@ -45,6 +45,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Review progress route - shows reviews completed for current batch
+  app.get("/api/user/review-progress", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Get user stats
+      let stats = await storage.getUserStats(userId);
+      if (!stats) {
+        stats = await storage.createUserStats({
+          userId,
+          kudosToDistribute: 0,
+          reviewsCompleted: 0,
+          scriptsUploaded: 0,
+          totalKudosReceived: 0,
+        });
+      }
+      
+      // Get user's scripts to find the pending one
+      const userScripts = await storage.getScriptsByUser(userId);
+      const pendingScripts = userScripts.filter(s => s.status === "pending_review");
+      const oldestPendingScript = pendingScripts[0] || null;
+      
+      // If no pending scripts, user has nothing to activate
+      if (!oldestPendingScript) {
+        return res.json({
+          pendingScript: null,
+          reviewsCompleted: 0,
+          reviewsNeeded: 0,
+          kudosDistributed: 0,
+          kudosRemaining: 0,
+          currentBatchReviews: [],
+          canActivate: false,
+        });
+      }
+      
+      // Get reviews this user has given, with script info (ordered by most recent first)
+      const allReviews = await storage.getReviewsByReviewerWithScripts(userId);
+      
+      // Calculate completed batches based on reviews (each batch = 5 reviews)
+      const completedBatches = Math.floor(stats.reviewsCompleted / 5);
+      
+      // Reviews in current batch = remainder after completed batches
+      // Clamp between 0 and 5
+      const reviewsInCurrentBatch = Math.min(5, Math.max(0, stats.reviewsCompleted % 5));
+      const reviewsNeeded = Math.max(0, 5 - reviewsInCurrentBatch);
+      
+      // Get the most recent reviews for current batch (take the last N reviews)
+      const currentBatchReviews = allReviews.slice(0, reviewsInCurrentBatch);
+      
+      // Kudos remaining for current batch
+      const kudosRemaining = stats.kudosToDistribute;
+      const kudosDistributed = Math.max(0, 50 - kudosRemaining);
+      
+      // Can only activate if:
+      // 1. There is a pending script
+      // 2. User has completed 5 reviews in this batch (or more total)
+      // 3. User has distributed all kudos (kudosToDistribute === 0)
+      const hasCompletedBatchReviews = reviewsInCurrentBatch >= 5 || (stats.reviewsCompleted >= 5 && stats.reviewsCompleted % 5 === 0 && completedBatches < pendingScripts.length + userScripts.filter(s => s.status === "active").length);
+      const canActivate = oldestPendingScript !== null && 
+                          stats.reviewsCompleted >= 5 && 
+                          kudosRemaining === 0;
+      
+      res.json({
+        pendingScript: oldestPendingScript,
+        reviewsCompleted: reviewsInCurrentBatch,
+        reviewsNeeded,
+        kudosDistributed,
+        kudosRemaining,
+        currentBatchReviews: currentBatchReviews.map(r => ({
+          id: r.id,
+          kudosGiven: r.kudosGiven,
+          createdAt: r.createdAt,
+          scriptTitle: r.script.title,
+          scriptGenre: r.script.genre,
+        })),
+        canActivate,
+      });
+    } catch (error) {
+      console.error("Error fetching review progress:", error);
+      res.status(500).json({ message: "Failed to fetch review progress" });
+    }
+  });
+
   // Object storage routes
   app.post("/api/objects/upload", isAuthenticated, async (req, res) => {
     try {
