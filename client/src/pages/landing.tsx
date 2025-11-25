@@ -40,7 +40,7 @@ export default function Landing() {
                 </div>
                 <h3 className="text-xl font-semibold mb-4">1. Upload Your Script</h3>
                 <p className="text-muted-foreground">
-                  Upload your screenplay, contribute $100 to the community and receive 50 kudos to distribute. Your script enters review mode.
+                  Upload your screenplay, contribute $100 to the community and receive 50 kudos to distribute.
                 </p>
               </CardContent>
             </Card>
