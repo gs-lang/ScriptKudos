@@ -258,7 +258,7 @@ export default function Landing() {
             className="text-lg px-8"
             data-testid="button-cta-signup"
           >
-            Start Writing Your Story
+            I am ready to publish my screenplay
           </Button>
         </div>
       </section>
