@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { FileText, Users, TrendingUp, Award } from "lucide-react";
+import { FileText, Users, TrendingUp, Award, DollarSign, Wallet } from "lucide-react";
 
 export default function Landing() {
   return (
@@ -13,7 +13,7 @@ export default function Landing() {
             Share Your Story, Earn Recognition
           </h1>
           <p className="text-xl md:text-2xl text-muted-foreground mb-8" data-testid="text-hero-subtitle">
-            Upload your screenplay, review others, and get discovered. Every review earns kudos, every kudos builds your reputation.
+            Upload your screenplay, review others, and get discovered. Every review earns kudos, every kudo builds your reputation and your bottom line.
           </p>
           <Button
             size="lg"
@@ -136,6 +136,87 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Earn Money Section */}
+      <section className="py-24 px-4" data-testid="section-earn-money">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-2xl md:text-3xl font-semibold mb-4">
+              Turn Exceptional Writing Into Real Earnings
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              When other writers love your screenplay, you get paid. It's that simple.
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-8 mb-12">
+            <Card className="text-center" data-testid="card-earn-kudos">
+              <CardContent className="pt-12 pb-8 px-6">
+                <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-yellow-500/10 flex items-center justify-center">
+                  <Award className="w-8 h-8 text-yellow-500" />
+                </div>
+                <h3 className="text-xl font-semibold mb-4">Earn Kudos</h3>
+                <p className="text-muted-foreground">
+                  When writers review your script and find it exceptional, they award you kudos. The better your writing, the more kudos you earn.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="text-center" data-testid="card-readers-pay">
+              <CardContent className="pt-12 pb-8 px-6">
+                <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-blue-500/10 flex items-center justify-center">
+                  <Users className="w-8 h-8 text-blue-500" />
+                </div>
+                <h3 className="text-xl font-semibold mb-4">Readers Pay to Read</h3>
+                <p className="text-muted-foreground">
+                  Casual readers purchase kudos to unlock scripts. High-rated scripts command higher prices, and every kudos spent goes directly to you.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="text-center" data-testid="card-cash-out">
+              <CardContent className="pt-12 pb-8 px-6">
+                <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-green-500/10 flex items-center justify-center">
+                  <DollarSign className="w-8 h-8 text-green-500" />
+                </div>
+                <h3 className="text-xl font-semibold mb-4">Cash Out Anytime</h3>
+                <p className="text-muted-foreground">
+                  Convert your kudos to real dollars whenever you want. Each kudos equals $1 in your pocket. No minimum threshold, no waiting period.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="bg-card rounded-lg p-8 max-w-3xl mx-auto">
+            <div className="flex items-center justify-center gap-3 mb-6">
+              <Wallet className="w-6 h-6 text-primary" />
+              <h3 className="text-xl font-semibold">How Writers Earn</h3>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-6 text-sm">
+              <div className="space-y-3">
+                <p className="flex items-start gap-2">
+                  <span className="text-primary font-bold">1.</span>
+                  <span className="text-muted-foreground">Other writers review your script and award 1-10 kudos based on quality</span>
+                </p>
+                <p className="flex items-start gap-2">
+                  <span className="text-primary font-bold">2.</span>
+                  <span className="text-muted-foreground">Readers purchase access to your script using kudos they've bought</span>
+                </p>
+              </div>
+              <div className="space-y-3">
+                <p className="flex items-start gap-2">
+                  <span className="text-primary font-bold">3.</span>
+                  <span className="text-muted-foreground">Readers can tip extra kudos after reading if they loved your work</span>
+                </p>
+                <p className="flex items-start gap-2">
+                  <span className="text-primary font-bold">4.</span>
+                  <span className="text-muted-foreground">Cash out your kudos anytime at $1 per kudos through the Wallet</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* CTA Section */}
       <section className="py-24 px-4">
         <div className="max-w-4xl mx-auto text-center">
@@ -143,7 +224,7 @@ export default function Landing() {
             Ready to Share Your Screenplay?
           </h2>
           <p className="text-lg text-muted-foreground mb-8">
-            Join a community of screenwriters committed to honest feedback and mutual growth.
+            Join a community of screenwriters committed to honest feedback and mutual growth. Write something exceptional and get paid for it.
           </p>
           <Button
             size="lg"
