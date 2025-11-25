@@ -2,12 +2,31 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FileText, Users, TrendingUp, Award, DollarSign, Wallet } from "lucide-react";
+import logoImage from "@assets/generated_images/typewriter_typing_dollar_signs_logo.png";
 
 export default function Landing() {
   return (
     <div className="min-h-screen bg-background">
+      {/* Navigation */}
+      <nav className="absolute top-0 left-0 right-0 z-20 px-4 py-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <img src={logoImage} alt="ScriptShare Logo" className="w-10 h-10" />
+            <span className="font-bold text-2xl">ScriptShare</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <Link href="/login">
+              <Button variant="ghost" data-testid="nav-login">Sign In</Button>
+            </Link>
+            <Link href="/signup">
+              <Button data-testid="nav-signup">Get Started</Button>
+            </Link>
+          </div>
+        </div>
+      </nav>
+
       {/* Hero Section */}
-      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
+      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden pt-16">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-background to-background" />
         <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
           <h1 className="text-4xl md:text-6xl font-bold mb-6" data-testid="text-hero-title">

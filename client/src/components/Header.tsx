@@ -12,6 +12,7 @@ import {
 import { FileText, Home, LogOut, Trophy, Upload, Wallet } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import logoImage from "@assets/generated_images/typewriter_typing_dollar_signs_logo.png";
 
 export function Header() {
   const { user, isAuthenticated } = useAuth();
@@ -41,7 +42,7 @@ export function Header() {
         <div className="flex items-center gap-8">
           <Link href="/">
             <div className="flex items-center gap-2 cursor-pointer hover-elevate px-3 py-2 rounded-md -ml-3" data-testid="link-logo">
-              <FileText className="w-6 h-6 text-primary" />
+              <img src={logoImage} alt="ScriptShare Logo" className="w-8 h-8" />
               <span className="font-bold text-xl">ScriptShare</span>
             </div>
           </Link>
