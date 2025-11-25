@@ -127,7 +127,7 @@ export default function Home() {
           <Card data-testid="card-total-kudos">
             <CardContent className="pt-6">
               <div className="flex flex-col items-center text-center">
-                <Award className="w-8 h-8 text-yellow-500 mb-2" />
+                <Award className="w-8 h-8 text-primary mb-2" />
                 <p className="text-2xl font-bold" data-testid="text-total-kudos">
                   {scriptsLoading ? "..." : totalKudos}
                 </p>
@@ -151,7 +151,7 @@ export default function Home() {
           <Card data-testid="card-cashed-out">
             <CardContent className="pt-6">
               <div className="flex flex-col items-center text-center">
-                <TrendingUp className="w-8 h-8 text-purple-500 mb-2" />
+                <TrendingUp className="w-8 h-8 text-primary mb-2" />
                 <p className="text-2xl font-bold" data-testid="text-cashed-out">
                   ${userStats?.kudosCashedOut || 0}
                 </p>

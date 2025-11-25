@@ -127,11 +127,14 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 ## Design Guidelines
 
 - Primary font: Inter (UI), Courier New (script content)
-- Color scheme: Purple primary (#8B5CF6), neutral grays
+- Color scheme: Black and gold theme
+  - Light mode: Warm cream backgrounds with rich gold (#C4930C) accents
+  - Dark mode: Pure black backgrounds with bright gold (#D4A20A) accents
 - Component library: Shadcn UI with custom styling
 - Spacing: Consistent 6-8px padding on cards/components
 - Status badges: Gray for pending, Green for active
-- Kudos display: Prominent with Award icon
+- Kudos display: Prominent gold styling with Award icon
+- Logo: Custom typewriter/dollar sign logo on all pages as clickable home button
 
 ## Environment Variables
 
@@ -167,6 +170,13 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
   - Session regeneration on login/register to prevent session fixation
   - Added /login and /signup pages with form validation
   - Updated storage interface with getUserByEmail and createUser methods
+- 2024-11-25: Updated site color palette to black and gold
+  - Light mode: Warm cream backgrounds with rich gold accents
+  - Dark mode: Pure black backgrounds with bright gold accents
+  - Updated all pages and components to use new color scheme
+- 2024-11-25: Added custom typewriter/dollar sign logo
+  - Logo appears on all pages (landing, login, signup, 404, authenticated pages)
+  - Clickable home button that navigates to home/landing page
 
 ## User Preferences
 

@@ -12,6 +12,31 @@
 - Efficient navigation between reading, reviewing, and managing
 - Trust-building through transparency of the kudos system
 
+## Color Palette - Black & Gold
+
+**Primary Theme:** Elegant black and gold with warm undertones
+
+### Light Mode
+- **Background:** Warm cream (#F8F6F2) - `45 20% 97%`
+- **Primary (Gold):** Rich gold (#C4930C) - `45 90% 45%`
+- **Cards:** Off-white with warm tint (#FEFDFB) - `45 25% 99%`
+- **Borders:** Warm gray (#DED8CC) - `45 15% 85%`
+- **Text:** Near black with warm tint (#1A1816) - `45 10% 8%`
+- **Muted Text:** Medium warm gray (#6B6358) - `45 10% 40%`
+
+### Dark Mode
+- **Background:** Pure black (#0A0A0A) - `0 0% 4%`
+- **Primary (Gold):** Bright gold (#D4A20A) - `45 90% 50%`
+- **Cards:** Near black (#121212) - `0 0% 7%`
+- **Borders:** Dark warm gray (#2E2A26) - `45 10% 18%`
+- **Text:** Warm off-white (#F5F3EF) - `45 15% 95%`
+- **Muted Text:** Medium gray (#9A9590) - `45 10% 60%`
+
+### Accent Colors
+- **Success/Positive:** Use primary gold for positive states
+- **Destructive:** Red (#DC2626) - `0 84% 48%`
+- **Medal Colors (Leaderboard):** Gold (#EAB308), Silver (#9CA3AF), Bronze (#D97706)
+
 ## Typography
 
 **Font Families:**
@@ -90,7 +115,7 @@
 ### Status Badges
 - Pending Review: Neutral gray
 - Active: Success green indicator
-- Kudos counts: Prominent numeric badge with currency-style formatting
+- Kudos counts: Prominent numeric badge with gold styling
 
 ## Animations
 **Minimal, purposeful only:**

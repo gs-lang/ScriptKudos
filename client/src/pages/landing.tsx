@@ -196,8 +196,8 @@ export default function Landing() {
           <div className="grid md:grid-cols-3 gap-8 mb-12">
             <Card className="text-center" data-testid="card-earn-kudos">
               <CardContent className="pt-12 pb-8 px-6">
-                <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-yellow-500/10 flex items-center justify-center">
-                  <Award className="w-8 h-8 text-yellow-500" />
+                <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Award className="w-8 h-8 text-primary" />
                 </div>
                 <h3 className="text-xl font-semibold mb-4">Earn Kudos</h3>
                 <p className="text-muted-foreground">
@@ -208,8 +208,8 @@ export default function Landing() {
 
             <Card className="text-center" data-testid="card-readers-pay">
               <CardContent className="pt-12 pb-8 px-6">
-                <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-blue-500/10 flex items-center justify-center">
-                  <Users className="w-8 h-8 text-blue-500" />
+                <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Users className="w-8 h-8 text-primary" />
                 </div>
                 <h3 className="text-xl font-semibold mb-4">Readers Pay to Read</h3>
                 <p className="text-muted-foreground">
@@ -220,8 +220,8 @@ export default function Landing() {
 
             <Card className="text-center" data-testid="card-cash-out">
               <CardContent className="pt-12 pb-8 px-6">
-                <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-green-500/10 flex items-center justify-center">
-                  <DollarSign className="w-8 h-8 text-green-500" />
+                <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
+                  <DollarSign className="w-8 h-8 text-primary" />
                 </div>
                 <h3 className="text-xl font-semibold mb-4">Cash Out Anytime</h3>
                 <p className="text-muted-foreground">
