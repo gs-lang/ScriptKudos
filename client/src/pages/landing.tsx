@@ -46,7 +46,7 @@ export default function Landing() {
           <h2 className="text-2xl md:text-3xl font-semibold text-center mb-16" data-testid="text-how-it-works">
             How It Works
           </h2>
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             <Card className="text-center" data-testid="card-step-1">
               <CardContent className="pt-12 pb-8 px-6">
                 <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
@@ -79,6 +79,18 @@ export default function Landing() {
                 <h3 className="text-xl font-semibold mb-4">3. Get Discovered</h3>
                 <p className="text-muted-foreground">
                   Once you distribute all your kudos, your script goes live. Earn kudos from other writers and build your reputation.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="text-center" data-testid="card-step-4">
+              <CardContent className="pt-12 pb-8 px-6">
+                <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
+                  <DollarSign className="w-8 h-8 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold mb-4">4. Turn In Your Kudos</h3>
+                <p className="text-muted-foreground">
+                  Cash out your earned kudos anytime. Each kudo can be redeemed for $1.
                 </p>
               </CardContent>
             </Card>
