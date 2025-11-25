@@ -9,11 +9,11 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 ### Writer Flow
 1. **Pay to Upload**: Writers pay $100 via Stripe to unlock the ability to upload a screenplay
 2. **Upload Script**: After payment, writers upload their screenplay and receive 50 kudos to distribute. Script enters "pending_review" status
-3. **Review Scripts**: Writers must review exactly 5 other scripts and distribute all 50 kudos (1-10 kudos per review). Cannot review own scripts
-4. **Activation**: Once a writer completes 5 reviews AND distributes all 50 kudos (reaching 0 remaining), their oldest pending script becomes active and visible to the community. Review counter resets for next script
+3. **Review Scripts**: Writers must review exactly 2 other scripts and distribute all 50 kudos (1-10 kudos per review). Cannot review own scripts
+4. **Activation**: Once a writer completes 2 reviews AND distributes all 50 kudos (reaching 0 remaining), their oldest pending script becomes active and visible to the community. Review counter resets for next script
 5. **Recognition**: Active scripts can receive kudos from other writers, building reputation
 6. **Kudos-to-Cash**: Kudos can be exchanged 1:1 for dollars at any time via the Wallet page
-7. **Multiple Scripts**: Writers can upload multiple scripts. Each script requires its own $100 payment + 5 reviews + 50 kudos distribution to activate
+7. **Multiple Scripts**: Writers can upload multiple scripts. Each script requires its own $100 payment + 2 reviews + 50 kudos distribution to activate
 
 ### Reader Flow (Pay-to-Read)
 1. **Buy Kudos**: Readers can purchase kudos on the Wallet page at $2 per kudos (minimum 5, maximum 1000)
@@ -99,7 +99,7 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 6. After payment verification, upload screenplay
 7. Receive 50 kudos to distribute
 8. Browse available scripts
-9. Read and review 5 scripts (distribute 50 kudos)
+9. Read and review 2 scripts (distribute 50 kudos)
 10. Script becomes active and visible to community
 
 ### Returning User Journey

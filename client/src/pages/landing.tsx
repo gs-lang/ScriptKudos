@@ -64,9 +64,9 @@ export default function Landing() {
                 <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
                   <Users className="w-8 h-8 text-primary" />
                 </div>
-                <h3 className="text-xl font-semibold mb-4">2. Review 5 Screenplays</h3>
+                <h3 className="text-xl font-semibold mb-4">2. Review 2 Screenplays</h3>
                 <p className="text-muted-foreground">
-                  Read and review 5 other scripts, distributing your 50 kudos amongst them based on quality.
+                  Read and review 2 other scripts, distributing your 50 kudos amongst them based on quality.
                 </p>
               </CardContent>
             </Card>
@@ -78,7 +78,7 @@ export default function Landing() {
                 </div>
                 <h3 className="text-xl font-semibold mb-4">3. Get Discovered</h3>
                 <p className="text-muted-foreground">
-                  Once you complete 5 reviews, your script goes live. Earn kudos from other writers and build your reputation.
+                  Once you complete 2 reviews, your script goes live. Earn kudos from other writers and build your reputation.
                 </p>
               </CardContent>
             </Card>

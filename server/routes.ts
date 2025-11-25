@@ -71,13 +71,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get reviews this user has given, with script info (ordered by most recent first)
       const allReviews = await storage.getReviewsByReviewerWithScripts(userId);
       
-      // Calculate completed batches based on reviews (each batch = 5 reviews)
-      const completedBatches = Math.floor(stats.reviewsCompleted / 5);
+      // Calculate completed batches based on reviews (each batch = 2 reviews)
+      const completedBatches = Math.floor(stats.reviewsCompleted / 2);
       
       // Reviews in current batch = remainder after completed batches
-      // Clamp between 0 and 5
-      const reviewsInCurrentBatch = Math.min(5, Math.max(0, stats.reviewsCompleted % 5));
-      const reviewsNeeded = Math.max(0, 5 - reviewsInCurrentBatch);
+      // Clamp between 0 and 2
+      const reviewsInCurrentBatch = Math.min(2, Math.max(0, stats.reviewsCompleted % 2));
+      const reviewsNeeded = Math.max(0, 2 - reviewsInCurrentBatch);
       
       // Get the most recent reviews for current batch (take the last N reviews)
       const currentBatchReviews = allReviews.slice(0, reviewsInCurrentBatch);
@@ -88,11 +88,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Can only activate if:
       // 1. There is a pending script
-      // 2. User has completed 5 reviews in this batch (or more total)
+      // 2. User has completed 2 reviews in this batch (or more total)
       // 3. User has distributed all kudos (kudosToDistribute === 0)
-      const hasCompletedBatchReviews = reviewsInCurrentBatch >= 5 || (stats.reviewsCompleted >= 5 && stats.reviewsCompleted % 5 === 0 && completedBatches < pendingScripts.length + userScripts.filter(s => s.status === "active").length);
+      const hasCompletedBatchReviews = reviewsInCurrentBatch >= 2 || (stats.reviewsCompleted >= 2 && stats.reviewsCompleted % 2 === 0 && completedBatches < pendingScripts.length + userScripts.filter(s => s.status === "active").length);
       const canActivate = oldestPendingScript !== null && 
-                          stats.reviewsCompleted >= 5 && 
+                          stats.reviewsCompleted >= 2 && 
                           kudosRemaining === 0;
       
       res.json({
@@ -712,7 +712,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // Activation logic: Check how many complete review batches have been done
-      // Each batch = 5 reviews. Activate one script per batch when all kudos from that batch are spent
+      // Each batch = 2 reviews. Activate one script per batch when all kudos from that batch are spent
       const userScripts = await storage.getScriptsByUser(userId);
       const pendingScripts = userScripts.filter(s => s.status === "pending_review");
       const activatedScripts = userScripts.filter(s => s.status === "active");
@@ -724,8 +724,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // How many complete 50-kudos batches have been spent?
       const completedKudosBatches = Math.floor(kudosSpent / 50);
       
-      // How many complete 5-review batches have been done?
-      const completedReviewBatches = Math.floor(newReviewsCompleted / 5);
+      // How many complete 2-review batches have been done?
+      const completedReviewBatches = Math.floor(newReviewsCompleted / 2);
       
       // Number of scripts that should be active = minimum of kudos and review batches completed
       const shouldBeActive = Math.min(completedKudosBatches, completedReviewBatches);

@@ -260,11 +260,11 @@ export default function Home() {
                     <div className="flex justify-between text-sm mb-2">
                       <span className="text-muted-foreground">Reviews</span>
                       <span className="font-semibold" data-testid="text-review-count">
-                        {reviewProgress.reviewsCompleted} / 5
+                        {reviewProgress.reviewsCompleted} / 2
                       </span>
                     </div>
                     <Progress 
-                      value={(reviewProgress.reviewsCompleted / 5) * 100} 
+                      value={(reviewProgress.reviewsCompleted / 2) * 100} 
                       className="h-2" 
                     />
                   </div>
@@ -285,13 +285,13 @@ export default function Home() {
                           </Badge>
                         </div>
                       ))}
-                      {Array.from({ length: Math.max(0, 5 - reviewProgress.reviewsCompleted) }).map((_, i) => (
+                      {Array.from({ length: Math.max(0, 2 - reviewProgress.reviewsCompleted) }).map((_, i) => (
                         <div 
                           key={`pending-${i}`} 
                           className="flex items-center gap-2 text-sm p-2 text-muted-foreground"
                         >
                           <Circle className="w-4 h-4 flex-shrink-0" />
-                          <span className="italic">Review {reviewProgress.reviewsCompleted + i + 1} of 5...</span>
+                          <span className="italic">Review {reviewProgress.reviewsCompleted + i + 1} of 2...</span>
                         </div>
                       ))}
                     </div>
