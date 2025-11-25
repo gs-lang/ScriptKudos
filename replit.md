@@ -6,6 +6,7 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 
 ## Core Mechanics
 
+### Writer Flow
 1. **Pay to Upload**: Writers pay $100 via Stripe to unlock the ability to upload a screenplay
 2. **Upload Script**: After payment, writers upload their screenplay and receive 50 kudos to distribute. Script enters "pending_review" status
 3. **Review Scripts**: Writers must review exactly 5 other scripts and distribute all 50 kudos (1-10 kudos per review). Cannot review own scripts
@@ -13,6 +14,13 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 5. **Recognition**: Active scripts can receive kudos from other writers, building reputation
 6. **Kudos-to-Cash**: Kudos can be exchanged 1:1 for dollars at any time via the Wallet page
 7. **Multiple Scripts**: Writers can upload multiple scripts. Each script requires its own $100 payment + 5 reviews + 50 kudos distribution to activate
+
+### Reader Flow (Pay-to-Read)
+1. **Buy Kudos**: Readers can purchase kudos on the Wallet page at $1 per kudos (minimum 5, maximum 1000)
+2. **Unlock Scripts**: To read a script, readers pay 50% of the script's average kudos rating (minimum 5 kudos)
+3. **Access Granted**: Once purchased, readers have permanent access to the script
+4. **Tip Writers**: After reading, readers can optionally tip additional kudos (1-100) to show appreciation
+5. **Writer Receives**: All kudos spent on access and tips go directly to the script's writer
 
 ## Technical Stack
 
@@ -55,6 +63,16 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 ### UserStats
 - userId, kudosToDistribute, reviewsCompleted
 - scriptsUploaded, totalKudosReceived, kudosCashedOut
+- purchasedKudos, spentKudos (for readers)
+
+### KudosPurchases
+- id, userId, stripeSessionId, stripePaymentIntentId
+- kudosAmount, dollarAmount (in cents)
+- status (pending, completed, failed), createdAt, completedAt
+
+### ScriptAccess
+- id, userId, scriptId, kudosPaid
+- createdAt
 
 ### PayoutRequests
 - id, userId, kudosAmount, dollarAmount
@@ -134,6 +152,12 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
   - Uses transactional flow to prevent double-spending or race conditions
   - Payment verification validates session ownership before marking complete
   - Script creation atomically consumes payment and updates stats
+- 2024-11-25: Added pay-to-read feature for casual readers
+  - Buy kudos via Stripe checkout ($1 per kudos, min 5, max 1000)
+  - Paywall on read page shows access price (50% of average kudos, min 5)
+  - Writers with pending reviews get free access for reviewing
+  - Tip functionality allows readers to send additional kudos after reading
+  - All transactions use row-level locking to prevent double-spending
 
 ## User Preferences
 
