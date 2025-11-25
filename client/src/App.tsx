@@ -8,6 +8,8 @@ import { Header } from "@/components/Header";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Home from "@/pages/home";
+import Login from "@/pages/login";
+import Signup from "@/pages/signup";
 import UploadPage from "@/pages/upload";
 import BrowsePage from "@/pages/browse";
 import ReadPage from "@/pages/read";
@@ -22,7 +24,11 @@ function Router() {
       {isAuthenticated && <Header />}
       <Switch>
         {isLoading || !isAuthenticated ? (
-          <Route path="/" component={Landing} />
+          <>
+            <Route path="/" component={Landing} />
+            <Route path="/login" component={Login} />
+            <Route path="/signup" component={Signup} />
+          </>
         ) : (
           <>
             <Route path="/" component={Home} />

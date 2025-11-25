@@ -1,3 +1,4 @@
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FileText, Users, TrendingUp, Award, DollarSign, Wallet } from "lucide-react";
@@ -15,14 +16,27 @@ export default function Landing() {
           <p className="text-xl md:text-2xl text-muted-foreground mb-8" data-testid="text-hero-subtitle">
             Upload your screenplay, review others, and get discovered. Every review earns kudos, every kudo builds your reputation and your bottom line.
           </p>
-          <Button
-            size="lg"
-            onClick={() => window.location.href = "/api/login"}
-            className="text-lg px-8"
-            data-testid="button-get-started"
-          >
-            Get Started
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link href="/signup">
+              <Button
+                size="lg"
+                className="text-lg px-8"
+                data-testid="button-get-started"
+              >
+                Get Started
+              </Button>
+            </Link>
+            <Link href="/login">
+              <Button
+                size="lg"
+                variant="outline"
+                className="text-lg px-8"
+                data-testid="button-login"
+              >
+                Sign In
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
 
