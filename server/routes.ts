@@ -237,7 +237,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const stripe = await getUncachableStripeClient();
       const baseUrl = `${req.protocol}://${req.get('host')}`;
-      const dollarAmount = kudosAmount * 100; // $1 per kudos in cents
+      const dollarAmount = kudosAmount * 200; // $2 per kudos in cents
 
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
