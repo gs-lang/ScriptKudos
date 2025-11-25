@@ -4,14 +4,14 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Award, FileText, Send, Download, ExternalLink } from "lucide-react";
-import { useLocation } from "wouter";
+import { ArrowLeft, Award, FileText, Send, Download, ExternalLink, Lock, Coins, Heart, Loader2 } from "lucide-react";
+import { useLocation, Link } from "wouter";
 import type { Script, User, UserStats, Review } from "@shared/schema";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
@@ -19,6 +19,19 @@ import { MessageSquare, Star } from "lucide-react";
 
 type ScriptWithUser = Script & { user: User };
 type ReviewWithUser = Review & { reviewer: User };
+type AccessInfo = {
+  hasAccess: boolean;
+  isOwner?: boolean;
+  isWriter?: boolean;
+  canReview?: boolean;
+  hasReviewed?: boolean;
+  price: number;
+};
+type KudosBalance = {
+  availableKudos: number;
+  purchasedKudos: number;
+  spentKudos: number;
+};
 
 export default function ReadPage({ params }: { params: { id: string } }) {
   const { isLoading: authLoading, isAuthenticated } = useAuth();
@@ -27,6 +40,8 @@ export default function ReadPage({ params }: { params: { id: string } }) {
   const queryClient = useQueryClient();
   const [kudosValue, setKudosValue] = useState([5]);
   const [reviewText, setReviewText] = useState("");
+  const [tipAmount, setTipAmount] = useState([5]);
+  const [showTipPanel, setShowTipPanel] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -46,14 +61,76 @@ export default function ReadPage({ params }: { params: { id: string } }) {
     enabled: isAuthenticated && !!params.id,
   });
 
+  const { data: accessInfo, isLoading: accessLoading, refetch: refetchAccess } = useQuery<AccessInfo>({
+    queryKey: ["/api/scripts", params.id, "access"],
+    enabled: isAuthenticated && !!params.id,
+  });
+
   const { data: userStats } = useQuery<UserStats>({
     queryKey: ["/api/user/stats"],
     enabled: isAuthenticated,
   });
 
+  const { data: kudosBalance, refetch: refetchBalance } = useQuery<KudosBalance>({
+    queryKey: ["/api/kudos/balance"],
+    enabled: isAuthenticated,
+  });
+
   const { data: reviews } = useQuery<ReviewWithUser[]>({
     queryKey: ["/api/scripts", params.id, "reviews"],
-    enabled: isAuthenticated && !!params.id,
+    enabled: isAuthenticated && !!params.id && accessInfo?.hasAccess,
+  });
+
+  const purchaseAccessMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("POST", `/api/scripts/${params.id}/purchase-access`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/scripts", params.id, "access"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/kudos/balance"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
+      toast({
+        title: "Access granted!",
+        description: "You can now read this screenplay.",
+      });
+      refetchAccess();
+      refetchBalance();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Purchase failed",
+        description: error.message || "Failed to purchase access",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const tipMutation = useMutation({
+    mutationFn: async (kudosAmount: number) => {
+      return await apiRequest("POST", `/api/scripts/${params.id}/tip`, { kudosAmount });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/kudos/balance"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
+      queryClient.invalidateQueries({
+        predicate: (query) => {
+          const key = query.queryKey[0];
+          return typeof key === "string" && key.startsWith("/api/scripts");
+        },
+      });
+      toast({
+        title: "Tip sent!",
+        description: `You tipped ${tipAmount[0]} kudos to the writer.`,
+      });
+      setShowTipPanel(false);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Tip failed",
+        description: error.message || "Failed to send tip",
+        variant: "destructive",
+      });
+    },
   });
 
   const submitReviewMutation = useMutation({
@@ -114,11 +191,15 @@ export default function ReadPage({ params }: { params: { id: string } }) {
     });
   };
 
+  const handleTip = () => {
+    tipMutation.mutate(tipAmount[0]);
+  };
+
   if (authLoading || !isAuthenticated) {
     return null;
   }
 
-  if (scriptLoading) {
+  if (scriptLoading || accessLoading) {
     return (
       <div className="min-h-screen bg-background">
         <div className="max-w-7xl mx-auto px-4 py-8">
@@ -147,6 +228,13 @@ export default function ReadPage({ params }: { params: { id: string } }) {
 
   const canDistribute = userStats && userStats.kudosToDistribute >= kudosValue[0];
   const remainingKudos = userStats ? userStats.kudosToDistribute - kudosValue[0] : 0;
+  const isWriter = accessInfo?.isWriter;
+  const canReview = accessInfo?.canReview;
+  const hasAccess = accessInfo?.hasAccess;
+  const isOwner = accessInfo?.isOwner;
+  const price = accessInfo?.price || 0;
+  const canAffordAccess = (kudosBalance?.availableKudos || 0) >= price;
+  const canTip = (kudosBalance?.availableKudos || 0) >= tipAmount[0];
 
   return (
     <div className="min-h-screen bg-background">
@@ -206,196 +294,378 @@ export default function ReadPage({ params }: { params: { id: string } }) {
           </div>
         </div>
 
-        {/* Main Content */}
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Script Content */}
-          <div className="lg:col-span-2">
-            <Card data-testid="card-script-content">
-              <CardHeader className="flex flex-row items-center justify-between gap-4">
-                <CardTitle>Script Reader</CardTitle>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => window.open(script.filePath, '_blank')}
-                    data-testid="button-open-script"
-                  >
-                    <ExternalLink className="w-4 h-4 mr-2" />
-                    Open
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    asChild
-                    data-testid="button-download-script"
-                  >
-                    <a href={script.filePath} download>
-                      <Download className="w-4 h-4 mr-2" />
-                      Download
-                    </a>
-                  </Button>
+        {/* Paywall - Show if user doesn't have access */}
+        {!hasAccess && (
+          <Card className="max-w-2xl mx-auto" data-testid="card-paywall">
+            <CardHeader className="text-center">
+              <Lock className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+              <CardTitle className="text-2xl">Unlock This Screenplay</CardTitle>
+              <CardDescription className="text-base">
+                Pay with kudos to read this script and support the writer
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="bg-primary/10 rounded-lg p-6 text-center">
+                <p className="text-sm text-muted-foreground mb-2">Access Price</p>
+                <div className="flex items-center justify-center gap-2">
+                  <Coins className="w-8 h-8 text-primary" />
+                  <span className="text-4xl font-bold text-primary" data-testid="text-access-price">{price}</span>
+                  <span className="text-lg text-muted-foreground">kudos</span>
                 </div>
-              </CardHeader>
-              <CardContent>
-                <div className="bg-muted/30 rounded-lg border">
-                  <iframe
-                    src={script.filePath}
-                    className="w-full h-[600px] rounded-lg"
-                    title={`Script: ${script.title}`}
-                    data-testid="iframe-script-viewer"
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground mt-4 text-center">
-                  If the script doesn't display properly, use the Open or Download buttons above.
+                <p className="text-sm text-muted-foreground mt-2">
+                  (50% of average rating)
                 </p>
-              </CardContent>
-            </Card>
+              </div>
 
-            {/* Reviews Section */}
-            <Card className="mt-6" data-testid="card-reviews">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5" />
-                  Reviews ({reviews?.length || 0})
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {reviews && reviews.length > 0 ? (
-                  <div className="space-y-6">
-                    {reviews.map((review) => (
-                      <div key={review.id} data-testid={`review-item-${review.id}`}>
-                        <div className="flex items-start gap-4">
-                          <Avatar className="w-10 h-10">
-                            <AvatarImage src={review.reviewer.profileImageUrl || undefined} />
-                            <AvatarFallback className="bg-primary/10 text-primary text-sm">
-                              {(review.reviewer.firstName?.[0] || review.reviewer.email?.[0] || "?").toUpperCase()}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1 space-y-2">
-                            <div className="flex items-center justify-between">
-                              <div>
-                                <p className="font-medium">
-                                  {review.reviewer.firstName && review.reviewer.lastName
-                                    ? `${review.reviewer.firstName} ${review.reviewer.lastName}`
-                                    : review.reviewer.firstName || review.reviewer.email?.split("@")[0] || "Anonymous"}
-                                </p>
-                                <p className="text-sm text-muted-foreground">
-                                  {new Date(review.createdAt).toLocaleDateString()}
-                                </p>
+              <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
+                <span className="text-muted-foreground">Your Kudos Balance</span>
+                <span className="font-bold text-lg" data-testid="text-user-kudos-balance">
+                  {kudosBalance?.availableKudos || 0} kudos
+                </span>
+              </div>
+
+              {canAffordAccess ? (
+                <Button
+                  onClick={() => purchaseAccessMutation.mutate()}
+                  disabled={purchaseAccessMutation.isPending}
+                  className="w-full"
+                  size="lg"
+                  data-testid="button-purchase-access"
+                >
+                  {purchaseAccessMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Unlocking...
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="w-4 h-4 mr-2" />
+                      Unlock for {price} Kudos
+                    </>
+                  )}
+                </Button>
+              ) : (
+                <div className="space-y-4">
+                  <p className="text-center text-destructive">
+                    You need {price - (kudosBalance?.availableKudos || 0)} more kudos
+                  </p>
+                  <Button
+                    asChild
+                    className="w-full"
+                    size="lg"
+                    data-testid="button-buy-kudos"
+                  >
+                    <Link href="/wallet">
+                      <Coins className="w-4 h-4 mr-2" />
+                      Buy Kudos
+                    </Link>
+                  </Button>
+                </div>
+              )}
+
+              <p className="text-xs text-muted-foreground text-center">
+                Kudos go directly to the writer. You can tip more after reading.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Main Content - Show if user has access */}
+        {hasAccess && (
+          <div className="grid lg:grid-cols-3 gap-8">
+            {/* Script Content */}
+            <div className="lg:col-span-2">
+              <Card data-testid="card-script-content">
+                <CardHeader className="flex flex-row items-center justify-between gap-4">
+                  <CardTitle>Script Reader</CardTitle>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => window.open(script.filePath, '_blank')}
+                      data-testid="button-open-script"
+                    >
+                      <ExternalLink className="w-4 h-4 mr-2" />
+                      Open
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      asChild
+                      data-testid="button-download-script"
+                    >
+                      <a href={script.filePath} download>
+                        <Download className="w-4 h-4 mr-2" />
+                        Download
+                      </a>
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="bg-muted/30 rounded-lg border">
+                    <iframe
+                      src={script.filePath}
+                      className="w-full h-[600px] rounded-lg"
+                      title={`Script: ${script.title}`}
+                      data-testid="iframe-script-viewer"
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-4 text-center">
+                    If the script doesn't display properly, use the Open or Download buttons above.
+                  </p>
+                </CardContent>
+              </Card>
+
+              {/* Reviews Section */}
+              <Card className="mt-6" data-testid="card-reviews">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <MessageSquare className="w-5 h-5" />
+                    Reviews ({reviews?.length || 0})
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {reviews && reviews.length > 0 ? (
+                    <div className="space-y-6">
+                      {reviews.map((review) => (
+                        <div key={review.id} data-testid={`review-item-${review.id}`}>
+                          <div className="flex items-start gap-4">
+                            <Avatar className="w-10 h-10">
+                              <AvatarImage src={review.reviewer.profileImageUrl || undefined} />
+                              <AvatarFallback className="bg-primary/10 text-primary text-sm">
+                                {(review.reviewer.firstName?.[0] || review.reviewer.email?.[0] || "?").toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1 space-y-2">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <p className="font-medium">
+                                    {review.reviewer.firstName && review.reviewer.lastName
+                                      ? `${review.reviewer.firstName} ${review.reviewer.lastName}`
+                                      : review.reviewer.firstName || review.reviewer.email?.split("@")[0] || "Anonymous"}
+                                  </p>
+                                  <p className="text-sm text-muted-foreground">
+                                    {new Date(review.createdAt).toLocaleDateString()}
+                                  </p>
+                                </div>
+                                <div className="flex items-center gap-1 bg-primary/10 px-3 py-1 rounded-full">
+                                  <Star className="w-4 h-4 text-primary fill-primary" />
+                                  <span className="font-semibold text-primary">{review.kudosGiven}</span>
+                                </div>
                               </div>
-                              <div className="flex items-center gap-1 bg-primary/10 px-3 py-1 rounded-full">
-                                <Star className="w-4 h-4 text-primary fill-primary" />
-                                <span className="font-semibold text-primary">{review.kudosGiven}</span>
-                              </div>
+                              {review.reviewText && (
+                                <p className="text-sm leading-relaxed">{review.reviewText}</p>
+                              )}
                             </div>
-                            {review.reviewText && (
-                              <p className="text-sm leading-relaxed">{review.reviewText}</p>
-                            )}
+                          </div>
+                          <Separator className="mt-6" />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <MessageSquare className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                      <p>No reviews yet. Be the first to review this script!</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Side Panel */}
+            <div className="lg:col-span-1 space-y-6">
+              {/* Review Panel - For writers with kudos to distribute */}
+              {isWriter && canReview && (
+                <Card className="lg:sticky lg:top-8" data-testid="card-review-panel">
+                  <CardHeader>
+                    <CardTitle>Review & Distribute Kudos</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {/* Kudos Available */}
+                    <div className="p-4 bg-primary/10 rounded-md">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-medium">Kudos Available</span>
+                        <span className="text-2xl font-bold" data-testid="text-kudos-available">
+                          {userStats?.kudosToDistribute || 0}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Kudos Slider */}
+                    <div className="space-y-3">
+                      <Label className="text-base">Distribute Kudos (1-10)</Label>
+                      <div className="flex items-center gap-4">
+                        <Slider
+                          value={kudosValue}
+                          onValueChange={setKudosValue}
+                          min={1}
+                          max={10}
+                          step={1}
+                          className="flex-1"
+                          data-testid="slider-kudos"
+                        />
+                        <div className="w-12 text-center">
+                          <span className="text-2xl font-bold text-primary" data-testid="text-kudos-value">
+                            {kudosValue[0]}
+                          </span>
+                        </div>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        Remaining after: <span className="font-semibold" data-testid="text-remaining-kudos">{remainingKudos}</span>
+                      </p>
+                    </div>
+
+                    {/* Review Text (Optional) */}
+                    <div className="space-y-2">
+                      <Label htmlFor="review-text">Review (Optional)</Label>
+                      <Textarea
+                        id="review-text"
+                        placeholder="Share your thoughts on this screenplay..."
+                        value={reviewText}
+                        onChange={(e) => setReviewText(e.target.value)}
+                        className="resize-none min-h-32"
+                        data-testid="input-review-text"
+                      />
+                    </div>
+
+                    {/* Submit Button */}
+                    <Button
+                      onClick={handleSubmitReview}
+                      disabled={!canDistribute || submitReviewMutation.isPending}
+                      className="w-full"
+                      data-testid="button-submit-review"
+                    >
+                      <Send className="w-4 h-4 mr-2" />
+                      {submitReviewMutation.isPending ? "Submitting..." : "Submit Review"}
+                    </Button>
+
+                    {!canDistribute && (
+                      <p className="text-sm text-destructive text-center">
+                        Not enough kudos available
+                      </p>
+                    )}
+
+                    {/* Progress Info */}
+                    {userStats && userStats.reviewsCompleted < 5 && (
+                      <div className="pt-4 border-t text-center">
+                        <p className="text-sm text-muted-foreground mb-2">
+                          Reviews Completed
+                        </p>
+                        <p className="text-2xl font-bold">
+                          {userStats.reviewsCompleted}/5
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-2">
+                          {5 - userStats.reviewsCompleted} more to activate your script
+                        </p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Tip Panel - For readers who purchased access (not writers reviewing, not owners) */}
+              {!isOwner && !canReview && (
+                <Card data-testid="card-tip-panel">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Heart className="w-5 h-5 text-primary" />
+                      Enjoyed this screenplay?
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <p className="text-sm text-muted-foreground">
+                      Show your appreciation by tipping the writer with kudos.
+                    </p>
+                    
+                    <div className="p-4 bg-muted/50 rounded-lg">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm">Your Kudos Balance</span>
+                        <span className="font-bold">{kudosBalance?.availableKudos || 0}</span>
+                      </div>
+                    </div>
+
+                    {!showTipPanel ? (
+                      <Button
+                        onClick={() => setShowTipPanel(true)}
+                        variant="outline"
+                        className="w-full"
+                        data-testid="button-show-tip"
+                      >
+                        <Heart className="w-4 h-4 mr-2" />
+                        Leave a Tip
+                      </Button>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="space-y-3">
+                          <Label className="text-base">Tip Amount (1-100 kudos)</Label>
+                          <div className="flex items-center gap-4">
+                            <Slider
+                              value={tipAmount}
+                              onValueChange={setTipAmount}
+                              min={1}
+                              max={Math.min(100, kudosBalance?.availableKudos || 0)}
+                              step={1}
+                              className="flex-1"
+                              data-testid="slider-tip"
+                            />
+                            <div className="w-16 text-center">
+                              <span className="text-2xl font-bold text-primary" data-testid="text-tip-value">
+                                {tipAmount[0]}
+                              </span>
+                            </div>
                           </div>
                         </div>
-                        <Separator className="mt-6" />
+
+                        <div className="flex gap-2">
+                          <Button
+                            onClick={() => setShowTipPanel(false)}
+                            variant="outline"
+                            className="flex-1"
+                          >
+                            Cancel
+                          </Button>
+                          <Button
+                            onClick={handleTip}
+                            disabled={!canTip || tipMutation.isPending}
+                            className="flex-1"
+                            data-testid="button-send-tip"
+                          >
+                            {tipMutation.isPending ? (
+                              <>
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                Sending...
+                              </>
+                            ) : (
+                              <>
+                                <Heart className="w-4 h-4 mr-2" />
+                                Send Tip
+                              </>
+                            )}
+                          </Button>
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8 text-muted-foreground">
-                    <MessageSquare className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                    <p>No reviews yet. Be the first to review this script!</p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
 
-          {/* Review Panel */}
-          <div className="lg:col-span-1">
-            <Card className="lg:sticky lg:top-8" data-testid="card-review-panel">
-              <CardHeader>
-                <CardTitle>Review & Distribute Kudos</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Kudos Available */}
-                <div className="p-4 bg-primary/10 rounded-md">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium">Kudos Available</span>
-                    <span className="text-2xl font-bold" data-testid="text-kudos-available">
-                      {userStats?.kudosToDistribute || 0}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Kudos Slider */}
-                <div className="space-y-3">
-                  <Label className="text-base">Distribute Kudos (1-10)</Label>
-                  <div className="flex items-center gap-4">
-                    <Slider
-                      value={kudosValue}
-                      onValueChange={setKudosValue}
-                      min={1}
-                      max={10}
-                      step={1}
-                      className="flex-1"
-                      data-testid="slider-kudos"
-                    />
-                    <div className="w-12 text-center">
-                      <span className="text-2xl font-bold text-primary" data-testid="text-kudos-value">
-                        {kudosValue[0]}
-                      </span>
+              {/* Owner Badge */}
+              {isOwner && (
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="text-center">
+                      <Award className="w-12 h-12 mx-auto mb-4 text-primary" />
+                      <p className="font-semibold">This is your screenplay</p>
+                      <p className="text-sm text-muted-foreground mt-2">
+                        You've received {script.totalKudosReceived} kudos so far.
+                      </p>
                     </div>
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    Remaining after: <span className="font-semibold" data-testid="text-remaining-kudos">{remainingKudos}</span>
-                  </p>
-                </div>
-
-                {/* Review Text (Optional) */}
-                <div className="space-y-2">
-                  <Label htmlFor="review-text">Review (Optional)</Label>
-                  <Textarea
-                    id="review-text"
-                    placeholder="Share your thoughts on this screenplay..."
-                    value={reviewText}
-                    onChange={(e) => setReviewText(e.target.value)}
-                    className="resize-none min-h-32"
-                    data-testid="input-review-text"
-                  />
-                </div>
-
-                {/* Submit Button */}
-                <Button
-                  onClick={handleSubmitReview}
-                  disabled={!canDistribute || submitReviewMutation.isPending}
-                  className="w-full"
-                  data-testid="button-submit-review"
-                >
-                  <Send className="w-4 h-4 mr-2" />
-                  {submitReviewMutation.isPending ? "Submitting..." : "Submit Review"}
-                </Button>
-
-                {!canDistribute && (
-                  <p className="text-sm text-destructive text-center">
-                    Not enough kudos available
-                  </p>
-                )}
-
-                {/* Progress Info */}
-                {userStats && userStats.reviewsCompleted < 5 && (
-                  <div className="pt-4 border-t text-center">
-                    <p className="text-sm text-muted-foreground mb-2">
-                      Reviews Completed
-                    </p>
-                    <p className="text-2xl font-bold">
-                      {userStats.reviewsCompleted}/5
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-2">
-                      {5 - userStats.reviewsCompleted} more to activate your script
-                    </p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

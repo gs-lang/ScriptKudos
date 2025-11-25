@@ -105,6 +105,8 @@ export const userStats = pgTable("user_stats", {
   scriptsUploaded: integer("scripts_uploaded").notNull().default(0),
   totalKudosReceived: integer("total_kudos_received").notNull().default(0),
   kudosCashedOut: integer("kudos_cashed_out").notNull().default(0),
+  purchasedKudos: integer("purchased_kudos").notNull().default(0),
+  spentKudos: integer("spent_kudos").notNull().default(0),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
@@ -170,3 +172,49 @@ export const uploadPaymentsRelations = relations(uploadPayments, ({ one }) => ({
 
 export type UploadPayment = typeof uploadPayments.$inferSelect;
 export type InsertUploadPayment = typeof uploadPayments.$inferInsert;
+
+// Kudos purchases table - tracks Stripe purchases for kudos
+export const kudosPurchases = pgTable("kudos_purchases", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  stripeSessionId: varchar("stripe_session_id").unique(),
+  stripePaymentIntentId: varchar("stripe_payment_intent_id"),
+  kudosAmount: integer("kudos_amount").notNull(),
+  dollarAmount: integer("dollar_amount").notNull(), // in cents
+  status: varchar("status", { length: 50 }).notNull().default("pending"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const kudosPurchasesRelations = relations(kudosPurchases, ({ one }) => ({
+  user: one(users, {
+    fields: [kudosPurchases.userId],
+    references: [users.id],
+  }),
+}));
+
+export type KudosPurchase = typeof kudosPurchases.$inferSelect;
+export type InsertKudosPurchase = typeof kudosPurchases.$inferInsert;
+
+// Script access table - tracks paid access to scripts
+export const scriptAccess = pgTable("script_access", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  scriptId: varchar("script_id").notNull().references(() => scripts.id),
+  kudosPaid: integer("kudos_paid").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const scriptAccessRelations = relations(scriptAccess, ({ one }) => ({
+  user: one(users, {
+    fields: [scriptAccess.userId],
+    references: [users.id],
+  }),
+  script: one(scripts, {
+    fields: [scriptAccess.scriptId],
+    references: [scripts.id],
+  }),
+}));
+
+export type ScriptAccess = typeof scriptAccess.$inferSelect;
+export type InsertScriptAccess = typeof scriptAccess.$inferInsert;
