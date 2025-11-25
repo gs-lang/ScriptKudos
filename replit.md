@@ -101,16 +101,19 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 9. Script becomes active and visible to community
 
 ### Returning User Journey
-1. Login → Dashboard
-2. View stats: kudos to distribute, reviews completed, kudos received
-3. See uploaded scripts with status badges
-4. Continue reviewing if pending, or browse for new scripts
-5. Upload additional scripts (requires $100 payment each)
+1. Login → Dashboard with comprehensive performance metrics
+2. View top stats bar: Total Scripts, Active, Reviews Received, Total Kudos, Available Balance, Cashed Out
+3. See uploaded scripts with detailed performance cards (kudos, reviews, avg rating, earnings)
+4. Filter scripts by status: All, Active, Pending tabs
+5. View recent reviews with reviewer names and feedback
+6. Track earnings summary and cash out when ready
+7. Continue reviewing if pending, or browse for new scripts
+8. Upload additional scripts (requires $100 payment each)
 
 ## Pages
 
 - **Landing** (`/`): Marketing page for logged-out users
-- **Dashboard** (`/`): Home for logged-in users with stats and script overview
+- **Dashboard** (`/`): Home for logged-in users with comprehensive script performance metrics, earnings tracking, tabbed script filtering (All/Active/Pending), recent reviews, and quick action links
 - **Upload** (`/upload`): Script upload form with file uploader
 - **Browse** (`/browse`): Grid of active scripts with search, genre filters, and sorting
 - **Read** (`/read/:id`): Script reader with iframe viewer, review panel, and kudos distribution

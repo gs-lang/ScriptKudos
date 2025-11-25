@@ -483,6 +483,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/scripts/my-scripts/stats", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const scripts = await storage.getScriptsByUser(userId);
+      
+      const scriptsWithStats = await Promise.all(
+        scripts.map(async (script) => {
+          const reviews = await storage.getReviewsForScript(script.id);
+          const reviewCount = reviews.length;
+          const averageRating = reviewCount > 0
+            ? reviews.reduce((sum, r) => sum + r.kudosGiven, 0) / reviewCount
+            : 0;
+          
+          return {
+            ...script,
+            reviewCount,
+            averageRating: Math.round(averageRating * 10) / 10,
+            recentReviews: reviews.slice(0, 3),
+          };
+        })
+      );
+      
+      res.json(scriptsWithStats);
+    } catch (error) {
+      console.error("Error fetching script stats:", error);
+      res.status(500).json({ message: "Failed to fetch script statistics" });
+    }
+  });
+
   app.get("/api/scripts/:id", isAuthenticated, async (req, res) => {
     try {
       const script = await storage.getScriptWithUser(req.params.id);
