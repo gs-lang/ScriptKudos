@@ -11,7 +11,7 @@ export default function Landing() {
         <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-background to-background" />
         <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
           <h1 className="text-4xl md:text-6xl font-bold mb-6" data-testid="text-hero-title">
-            Share Your Story, Earn Recognition
+            Kudos to you!!
           </h1>
           <p className="text-xl md:text-2xl text-muted-foreground mb-8" data-testid="text-hero-subtitle">
             Upload your screenplay, review others, and get discovered. Every review earns kudos, every kudo builds your reputation and your bottom line.
