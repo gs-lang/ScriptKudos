@@ -71,37 +71,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get reviews this user has given, with script info (ordered by most recent first)
       const allReviews = await storage.getReviewsByReviewerWithScripts(userId);
       
-      // Calculate completed batches based on reviews (each batch = 2 reviews)
-      const completedBatches = Math.floor(stats.reviewsCompleted / 2);
-      
-      // Reviews in current batch = remainder after completed batches
-      // Clamp between 0 and 2
-      const reviewsInCurrentBatch = Math.min(2, Math.max(0, stats.reviewsCompleted % 2));
-      const reviewsNeeded = Math.max(0, 2 - reviewsInCurrentBatch);
-      
-      // Get the most recent reviews for current batch (take the last N reviews)
-      const currentBatchReviews = allReviews.slice(0, reviewsInCurrentBatch);
-      
-      // Kudos remaining for current batch
+      // Kudos remaining for current batch (50 per pending script)
       const kudosRemaining = stats.kudosToDistribute;
       const kudosDistributed = Math.max(0, 50 - kudosRemaining);
       
+      // Get recent reviews to show user their distribution history
+      const recentReviews = allReviews.slice(0, 10);
+      
       // Can only activate if:
       // 1. There is a pending script
-      // 2. User has completed 2 reviews in this batch (or more total)
-      // 3. User has distributed all kudos (kudosToDistribute === 0)
-      const hasCompletedBatchReviews = reviewsInCurrentBatch >= 2 || (stats.reviewsCompleted >= 2 && stats.reviewsCompleted % 2 === 0 && completedBatches < pendingScripts.length + userScripts.filter(s => s.status === "active").length);
-      const canActivate = oldestPendingScript !== null && 
-                          stats.reviewsCompleted >= 2 && 
-                          kudosRemaining === 0;
+      // 2. User has distributed all kudos (kudosToDistribute === 0)
+      const canActivate = oldestPendingScript !== null && kudosRemaining === 0;
       
       res.json({
         pendingScript: oldestPendingScript,
-        reviewsCompleted: reviewsInCurrentBatch,
-        reviewsNeeded,
+        reviewsCompleted: stats.reviewsCompleted,
         kudosDistributed,
         kudosRemaining,
-        currentBatchReviews: currentBatchReviews.map(r => ({
+        recentReviews: recentReviews.map(r => ({
           id: r.id,
           kudosGiven: r.kudosGiven,
           createdAt: r.createdAt,
@@ -711,11 +698,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         reviewsCompleted: newReviewsCompleted,
       });
 
-      // Activation logic: Check how many complete review batches have been done
-      // Each batch = 2 reviews. Activate one script per batch when all kudos from that batch are spent
+      // Activation logic: Activate scripts when all 50 kudos for that script have been distributed
+      // No minimum review count - user can give all 50 to one script or spread across many
       const userScripts = await storage.getScriptsByUser(userId);
       const pendingScripts = userScripts.filter(s => s.status === "pending_review");
-      const activatedScripts = userScripts.filter(s => s.status === "active");
       
       // Expected kudos = 50 per script uploaded
       const expectedTotalKudos = userStatsData.scriptsUploaded * 50;
@@ -724,13 +710,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // How many complete 50-kudos batches have been spent?
       const completedKudosBatches = Math.floor(kudosSpent / 50);
       
-      // How many complete 2-review batches have been done?
-      const completedReviewBatches = Math.floor(newReviewsCompleted / 2);
-      
-      // Number of scripts that should be active = minimum of kudos and review batches completed
-      const shouldBeActive = Math.min(completedKudosBatches, completedReviewBatches);
+      // Number of scripts that should be active = number of complete kudos batches
       const currentlyActive = userScripts.filter(s => s.status === "active").length;
-      const toActivate = shouldBeActive - currentlyActive;
+      const toActivate = completedKudosBatches - currentlyActive;
       
       // Activate scripts in order of creation (oldest first)
       if (toActivate > 0 && pendingScripts.length > 0) {

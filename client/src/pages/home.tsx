@@ -20,10 +20,9 @@ interface ScriptWithStats extends Script {
 interface ReviewProgressData {
   pendingScript: Script | null;
   reviewsCompleted: number;
-  reviewsNeeded: number;
   kudosDistributed: number;
   kudosRemaining: number;
-  currentBatchReviews: {
+  recentReviews: {
     id: string;
     kudosGiven: number;
     createdAt: string;
@@ -258,65 +257,51 @@ export default function Home() {
                 <CardContent className="space-y-4">
                   <div>
                     <div className="flex justify-between text-sm mb-2">
-                      <span className="text-muted-foreground">Reviews</span>
-                      <span className="font-semibold" data-testid="text-review-count">
-                        {reviewProgress.reviewsCompleted} / 2
+                      <span className="text-muted-foreground">Kudos Distributed</span>
+                      <span className="font-semibold" data-testid="text-kudos-progress">
+                        {reviewProgress.kudosDistributed} / 50
                       </span>
                     </div>
                     <Progress 
-                      value={(reviewProgress.reviewsCompleted / 2) * 100} 
+                      value={(reviewProgress.kudosDistributed / 50) * 100} 
                       className="h-2" 
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <p className="text-sm font-medium">Reviews Completed:</p>
-                    <div className="space-y-1">
-                      {reviewProgress.currentBatchReviews.map((review) => (
-                        <div 
-                          key={review.id} 
-                          className="flex items-center gap-2 text-sm p-2 bg-muted/50 rounded-md"
-                          data-testid={`review-item-${review.id}`}
-                        >
-                          <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
-                          <span className="flex-1 truncate">{review.scriptTitle}</span>
-                          <Badge variant="outline" className="text-xs">
-                            +{review.kudosGiven}
-                          </Badge>
-                        </div>
-                      ))}
-                      {Array.from({ length: Math.max(0, 2 - reviewProgress.reviewsCompleted) }).map((_, i) => (
-                        <div 
-                          key={`pending-${i}`} 
-                          className="flex items-center gap-2 text-sm p-2 text-muted-foreground"
-                        >
-                          <Circle className="w-4 h-4 flex-shrink-0" />
-                          <span className="italic">Review {reviewProgress.reviewsCompleted + i + 1} of 2...</span>
-                        </div>
-                      ))}
+                  {reviewProgress.recentReviews.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-sm font-medium">Recent Distributions:</p>
+                      <div className="space-y-1">
+                        {reviewProgress.recentReviews.slice(0, 5).map((review) => (
+                          <div 
+                            key={review.id} 
+                            className="flex items-center gap-2 text-sm p-2 bg-muted/50 rounded-md"
+                            data-testid={`review-item-${review.id}`}
+                          >
+                            <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
+                            <span className="flex-1 truncate">{review.scriptTitle}</span>
+                            <Badge variant="outline" className="text-xs">
+                              +{review.kudosGiven}
+                            </Badge>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
-                  <div className="space-y-2 pt-2 border-t">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Kudos Remaining</span>
-                      <span className="font-semibold" data-testid="text-kudos-remaining">
-                        {reviewProgress.kudosRemaining} / 50
-                      </span>
-                    </div>
-                    <Progress 
-                      value={((50 - reviewProgress.kudosRemaining) / 50) * 100} 
-                      className="h-2" 
-                    />
+                  <div className="text-sm text-muted-foreground pt-2 border-t">
+                    {reviewProgress.kudosRemaining > 0 ? (
+                      <p>Distribute {reviewProgress.kudosRemaining} more kudos to activate your script.</p>
+                    ) : (
+                      <p className="text-green-600 font-medium">Your script is ready to be activated!</p>
+                    )}
                   </div>
 
                   <Link href="/browse">
                     <Button className="w-full" data-testid="button-continue-reviewing">
-                      {reviewProgress.reviewsNeeded > 0 
-                        ? `Review ${reviewProgress.reviewsNeeded} More Script${reviewProgress.reviewsNeeded > 1 ? 's' : ''}`
-                        : reviewProgress.kudosRemaining > 0 
-                          ? `Distribute ${reviewProgress.kudosRemaining} More Kudos`
-                          : 'Browse Scripts'}
+                      {reviewProgress.kudosRemaining > 0 
+                        ? `Distribute ${reviewProgress.kudosRemaining} More Kudos`
+                        : 'Browse Scripts'}
                     </Button>
                   </Link>
                 </CardContent>

@@ -169,7 +169,7 @@ export default function UploadPage() {
       setIsSuccess(true);
       toast({
         title: "Script uploaded successfully!",
-        description: "You've received 50 kudos. Review 2 scripts to activate your script.",
+        description: "You've received 50 kudos. Distribute them all to activate your script.",
       });
       setTimeout(() => {
         setLocation("/");
@@ -269,7 +269,7 @@ export default function UploadPage() {
             <CheckCircle2 className="w-16 h-16 mx-auto mb-6 text-primary" />
             <h2 className="text-2xl font-bold mb-4">Script Uploaded!</h2>
             <p className="text-muted-foreground mb-4">
-              You've received 50 kudos to distribute. Review 2 scripts to activate your screenplay.
+              You've received 50 kudos to distribute. Give them to scripts you love to activate your screenplay.
             </p>
             <p className="text-sm text-muted-foreground">Redirecting to dashboard...</p>
           </CardContent>
@@ -328,7 +328,7 @@ export default function UploadPage() {
                   </li>
                   <li className="flex items-start gap-3">
                     <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                    <span>After reviewing 2 scripts and distributing your 50 kudos, your script becomes visible to everyone</span>
+                    <span>After distributing all 50 kudos (to one script or many), your script becomes visible to everyone</span>
                   </li>
                   <li className="flex items-start gap-3">
                     <Award className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />

@@ -546,16 +546,16 @@ export default function ReadPage({ params }: { params: { id: string } }) {
                     )}
 
                     {/* Progress Info */}
-                    {userStats && userStats.reviewsCompleted < 2 && (
+                    {userStats && userStats.kudosToDistribute > 0 && (
                       <div className="pt-4 border-t text-center">
                         <p className="text-sm text-muted-foreground mb-2">
-                          Reviews Completed
+                          Kudos Remaining
                         </p>
                         <p className="text-2xl font-bold">
-                          {userStats.reviewsCompleted}/2
+                          {userStats.kudosToDistribute}/50
                         </p>
                         <p className="text-xs text-muted-foreground mt-2">
-                          {2 - userStats.reviewsCompleted} more to activate your script
+                          Distribute all to activate your script
                         </p>
                       </div>
                     )}
