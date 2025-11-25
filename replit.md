@@ -36,20 +36,20 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 - Express.js server
 - PostgreSQL database (Neon-backed)
 - Drizzle ORM
-- Replit Auth for authentication
+- Traditional email/password authentication with bcrypt
 - Object Storage for script files
 - Session management with connect-pg-simple
 
 ### Key Integrations
-- **Replit Auth**: Handles user authentication with OpenID Connect
+- **Authentication**: Email/password auth with bcrypt (12 salt rounds), session-based auth stored in PostgreSQL
 - **Object Storage**: Stores uploaded screenplay files
 - **PostgreSQL**: Persists all application data
 
 ## Database Schema
 
 ### Users
-- Managed by Replit Auth
-- Stores: id, email, firstName, lastName, profileImageUrl
+- Stores: id, email, passwordHash, firstName, lastName, profileImageUrl
+- Password hashed with bcrypt (12 salt rounds)
 
 ### Scripts
 - id, userId, title, genre, logline, filePath
@@ -85,20 +85,22 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 - used (0 or 1), createdAt, completedAt
 
 ### Sessions
-- Required for Replit Auth session management
+- Stores session data for authenticated users
+- Uses connect-pg-simple for PostgreSQL session storage
 
 ## User Flows
 
 ### New User Journey
 1. Land on marketing page
-2. Click "Get Started" → Replit Auth login
-3. Redirected to dashboard (empty state)
-4. Go to Upload → Pay $100 via Stripe checkout
-5. After payment verification, upload screenplay
-6. Receive 50 kudos to distribute
-7. Browse available scripts
-8. Read and review 5 scripts (distribute 50 kudos)
-9. Script becomes active and visible to community
+2. Click "Get Started" → Navigate to signup page
+3. Fill in email, password, first name, last name → Create account
+4. Redirected to dashboard (empty state)
+5. Go to Upload → Pay $100 via Stripe checkout
+6. After payment verification, upload screenplay
+7. Receive 50 kudos to distribute
+8. Browse available scripts
+9. Read and review 5 scripts (distribute 50 kudos)
+10. Script becomes active and visible to community
 
 ### Returning User Journey
 1. Login → Dashboard with comprehensive performance metrics
@@ -113,6 +115,8 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 ## Pages
 
 - **Landing** (`/`): Marketing page for logged-out users
+- **Login** (`/login`): Email/password login form
+- **Signup** (`/signup`): Registration form with email, password, first name, last name
 - **Dashboard** (`/`): Home for logged-in users with comprehensive script performance metrics, earnings tracking, tabbed script filtering (All/Active/Pending), recent reviews, and quick action links
 - **Upload** (`/upload`): Script upload form with file uploader
 - **Browse** (`/browse`): Grid of active scripts with search, genre filters, and sorting
@@ -138,9 +142,6 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 - PUBLIC_OBJECT_SEARCH_PATHS
 - PRIVATE_OBJECT_DIR
 
-### Auth (Runtime-provided)
-- REPL_ID
-- ISSUER_URL (can be overridden for testing)
 
 ## Recent Changes
 
@@ -161,6 +162,11 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
   - Writers with pending reviews get free access for reviewing
   - Tip functionality allows readers to send additional kudos after reading
   - All transactions use row-level locking to prevent double-spending
+- 2024-11-25: Replaced Replit Auth with traditional email/password authentication
+  - Uses bcrypt with 12 salt rounds for secure password hashing
+  - Session regeneration on login/register to prevent session fixation
+  - Added /login and /signup pages with form validation
+  - Updated storage interface with getUserByEmail and createUser methods
 
 ## User Preferences
 

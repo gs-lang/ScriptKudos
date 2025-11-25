@@ -73,10 +73,15 @@ export async function setupAuth(app: Express) {
         lastName,
       });
 
-      req.session.userId = user.id;
-
-      const { passwordHash: _, ...safeUser } = user;
-      res.status(201).json(safeUser);
+      req.session.regenerate((err) => {
+        if (err) {
+          console.error("Session regeneration error:", err);
+          return res.status(500).json({ message: "Registration failed" });
+        }
+        req.session.userId = user.id;
+        const { passwordHash: _, ...safeUser } = user;
+        res.status(201).json(safeUser);
+      });
     } catch (error) {
       console.error("Registration error:", error);
       res.status(500).json({ message: "Registration failed" });
@@ -106,10 +111,15 @@ export async function setupAuth(app: Express) {
         return res.status(401).json({ message: "Invalid email or password" });
       }
 
-      req.session.userId = user.id;
-
-      const { passwordHash: _, ...safeUser } = user;
-      res.json(safeUser);
+      req.session.regenerate((err) => {
+        if (err) {
+          console.error("Session regeneration error:", err);
+          return res.status(500).json({ message: "Login failed" });
+        }
+        req.session.userId = user.id;
+        const { passwordHash: _, ...safeUser } = user;
+        res.json(safeUser);
+      });
     } catch (error) {
       console.error("Login error:", error);
       res.status(500).json({ message: "Login failed" });
