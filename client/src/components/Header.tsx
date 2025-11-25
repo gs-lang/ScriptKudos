@@ -42,7 +42,7 @@ export function Header() {
         <div className="flex items-center gap-8">
           <Link href="/">
             <div className="flex items-center gap-2 cursor-pointer hover-elevate px-3 py-2 rounded-md -ml-3" data-testid="link-logo">
-              <img src={logoImage} alt="ScriptShare Logo" className="w-40 h-40" />
+              <img src={logoImage} alt="ScriptShare Logo" className="w-20 h-20" />
               <span className="font-bold text-xl">ScriptShare</span>
             </div>
           </Link>

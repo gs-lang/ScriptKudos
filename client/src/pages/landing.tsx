@@ -7,13 +7,15 @@ import logoImage from "@assets/generated_images/typewriter_typing_dollar_signs_l
 export default function Landing() {
   return (
     <div className="min-h-screen bg-background">
+      {/* Logo at Top */}
+      <div className="absolute top-4 left-0 right-0 z-20 flex justify-center">
+        <img src={logoImage} alt="ScriptShare Logo" className="w-[100px] h-[100px]" />
+      </div>
+
       {/* Navigation */}
-      <nav className="absolute top-0 left-0 right-0 z-20 px-4 py-4">
+      <nav className="absolute top-28 left-0 right-0 z-20 px-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <img src={logoImage} alt="ScriptShare Logo" className="w-[200px] h-[200px]" />
-            <span className="font-bold text-2xl">ScriptShare</span>
-          </div>
+          <span className="font-bold text-2xl">ScriptShare</span>
           <div className="flex items-center gap-3">
             <Link href="/login">
               <Button variant="ghost" data-testid="nav-login">Sign In</Button>
