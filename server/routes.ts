@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, isAuthenticated } from "./auth";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { insertScriptSchema, insertReviewSchema } from "@shared/schema";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
@@ -10,22 +10,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
 
-  // Auth routes
-  app.get("/api/auth/user", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
-  });
-
   // User stats route
   app.get("/api/user/stats", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       let stats = await storage.getUserStats(userId);
       
       if (!stats) {
@@ -48,7 +36,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Review progress route - shows reviews completed for current batch
   app.get("/api/user/review-progress", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       
       // Get user stats
       let stats = await storage.getUserStats(userId);
@@ -190,7 +178,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Payment routes for upload fee
   app.get("/api/upload-payment/status", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const unusedPayment = await storage.getUnusedUploadPayment(userId);
       res.json({
         hasPayment: !!unusedPayment,
@@ -204,7 +192,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/upload-payment/create-checkout", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const stripe = await getUncachableStripeClient();
       
       // Get the base URL for redirects
@@ -252,7 +240,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/upload-payment/verify", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { sessionId } = req.body;
       
       if (!sessionId) {
@@ -295,7 +283,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Kudos purchase routes
   app.get("/api/kudos/balance", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const availableKudos = await storage.getAvailablePurchasedKudos(userId);
       const stats = await storage.getUserStats(userId);
       res.json({
@@ -311,7 +299,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/kudos/purchase/create-checkout", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { kudosAmount } = req.body;
 
       if (!kudosAmount || kudosAmount < 5 || kudosAmount > 1000) {
@@ -364,7 +352,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/kudos/purchase/verify", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { sessionId } = req.body;
 
       if (!sessionId) {
@@ -415,7 +403,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Script access routes
   app.get("/api/scripts/:id/access", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const scriptId = req.params.id;
 
       const script = await storage.getScriptWithUser(scriptId);
@@ -463,7 +451,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/scripts/:id/purchase-access", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const scriptId = req.params.id;
 
       const script = await storage.getScript(scriptId);
@@ -492,7 +480,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/scripts/:id/tip", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const scriptId = req.params.id;
       const { kudosAmount } = req.body;
 
@@ -525,7 +513,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Script routes
   app.post("/api/scripts", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
 
       // Check for valid unused payment
       const unusedPayment = await storage.getUnusedUploadPayment(userId);
@@ -557,7 +545,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/scripts/my-scripts", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const scripts = await storage.getScriptsByUser(userId);
       res.json(scripts);
     } catch (error) {
@@ -568,7 +556,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/scripts/my-scripts/stats", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const scripts = await storage.getScriptsByUser(userId);
       
       const scriptsWithStats = await Promise.all(
@@ -656,7 +644,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Review routes
   app.post("/api/reviews", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const validatedData = insertReviewSchema.parse({
         ...req.body,
         reviewerId: userId,
@@ -761,7 +749,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Wallet/Payout routes
   app.get("/api/wallet/balance", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const balance = await storage.getAvailableKudosBalance(userId);
       const stats = await storage.getUserStats(userId);
       
@@ -779,7 +767,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/wallet/payouts", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const payouts = await storage.getPayoutRequestsByUser(userId);
       res.json(payouts);
     } catch (error) {
@@ -790,7 +778,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/wallet/cashout", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { kudosAmount } = req.body;
 
       if (!kudosAmount || kudosAmount < 1) {
