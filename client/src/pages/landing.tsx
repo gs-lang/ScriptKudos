@@ -1,8 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Film, Clapperboard, Star, Sparkles, Trophy, DollarSign, Wallet, Camera, ArrowRight, Check } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Film, Clapperboard, Star, Sparkles, Trophy, DollarSign, Wallet, Camera, ArrowRight, Check, User } from "lucide-react";
 import logoImage from "@assets/generated_images/hollywood_typewriter_oscar_logo.png";
 import heroImage from "@assets/generated_images/massive_hollywood_sign_palm_springs.png";
 import clapperboardIcon from "@assets/generated_images/retro_california_clapperboard_icon.png";
@@ -365,6 +373,43 @@ export default function Landing() {
             <img src={logoImage} alt="Scriptkudos Logo" className="w-8 h-8" />
             <span className="font-semibold">Scriptkudos</span>
           </div>
+          
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="ghost" size="sm" className="gap-2" data-testid="button-about-founder">
+                <User className="w-4 h-4" />
+                About Our Founder
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[80vh]">
+              <DialogHeader>
+                <DialogTitle className="text-2xl">A Message from Our Founder</DialogTitle>
+              </DialogHeader>
+              <ScrollArea className="h-[60vh] pr-4">
+                <div className="space-y-4 text-muted-foreground leading-relaxed">
+                  <p>
+                    Welcome to ScriptKudos, and thank you for being here. I'm <span className="text-foreground font-medium">Greg Silverman</span>. For most of my career — from my early days as a creative executive to running Stampede Ventures — screenplays have been at the centre of everything I do. At one point I was reading thirty scripts a week, chasing that electric feeling when a page surprises you, moves you, or introduces you to a voice you've never heard before. Scripts have shaped my life, my taste, my career, and many of the films I've been lucky enough to shepherd into the world.
+                  </p>
+                  <p>
+                    Over the years I've met countless aspiring writers with talent, ambition, and heart — but without a welcoming place to be read, encouraged, or guided. The industry can feel impenetrable, and brilliant writers often fall through the cracks simply because they lack a community. ScriptKudos is my way of changing that. It's a space where writers can share work, support each other, and grow together without the fear or formality that too often surrounds the craft.
+                  </p>
+                  <p>
+                    And here's something I learned the hard way: reading scripts is just as valuable as writing them. When you read widely — good scripts, bad scripts, strange scripts — you start to see what works, what falters, and what resonates. You develop instincts. You learn structure, rhythm, and character from the inside out. ScriptKudos isn't just a place to upload your work; it's a living library where you can sharpen your voice by exploring others'.
+                  </p>
+                  <p>
+                    My hope is simple: that this becomes a home for you. A place where you find honest feedback, real connections, and the motivation to keep writing. Whether you're polishing your tenth feature or uploading your very first script, you're part of a community now — one built on enthusiasm, generosity, and the belief that great stories can come from anywhere.
+                  </p>
+                  <p className="text-foreground font-medium">
+                    Welcome aboard, and happy writing.
+                  </p>
+                  <p className="text-foreground font-semibold text-primary">
+                    — Greg Silverman
+                  </p>
+                </div>
+              </ScrollArea>
+            </DialogContent>
+          </Dialog>
+          
           <p className="text-sm text-muted-foreground">
             Where screenwriters earn their standing ovation
           </p>
