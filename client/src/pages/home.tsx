@@ -13,6 +13,7 @@ import type { Script, UserStats, Review, User } from "@shared/schema";
 import filmReelIcon from "@assets/generated_images/mid-century_film_reel_icon.png";
 import clapperboardIcon from "@assets/generated_images/mid-century_film_clapperboard_icon.png";
 import trophyIcon from "@assets/generated_images/mid-century_trophy_award_icon.png";
+import starIcon from "@assets/generated_images/mid-century_star_icon.png";
 
 interface ScriptWithStats extends Script {
   reviewCount: number;
@@ -436,7 +437,7 @@ function ScriptPerformanceCard({ script }: { script: ScriptWithStats }) {
             
             <div className="text-center">
               <div className="flex items-center justify-center gap-1 text-orange-500 mb-1">
-                <Star className="w-4 h-4" />
+                <img src={starIcon} alt="Star" className="w-4 h-4" />
                 <span className="text-xl font-bold" data-testid={`text-script-avg-${script.id}`}>
                   {script.averageRating || "-"}
                 </span>

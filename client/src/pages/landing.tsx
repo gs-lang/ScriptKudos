@@ -7,6 +7,8 @@ import heroImage from "@assets/generated_images/hollywood_premiere_hero_image.pn
 import clapperboardIcon from "@assets/generated_images/mid-century_film_clapperboard_icon.png";
 import filmReelIcon from "@assets/generated_images/mid-century_film_reel_icon.png";
 import trophyIcon from "@assets/generated_images/mid-century_trophy_award_icon.png";
+import cameraIcon from "@assets/generated_images/mid-century_camera_icon.png";
+import starIcon from "@assets/generated_images/mid-century_star_icon.png";
 
 export default function Landing() {
   return (
@@ -44,9 +46,9 @@ export default function Landing() {
         
         <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <Star className="w-6 h-6 text-primary fill-primary" />
+            <img src={starIcon} alt="Star" className="w-6 h-6" />
             <span className="text-primary font-semibold tracking-widest uppercase text-sm">Your Screenplay Premiere Awaits</span>
-            <Star className="w-6 h-6 text-primary fill-primary" />
+            <img src={starIcon} alt="Star" className="w-6 h-6" />
           </div>
           <p className="text-xl md:text-2xl text-white/90 mb-8 drop-shadow" data-testid="text-hero-subtitle">
             Upload your screenplay, review others, and get yours reviewed. Earn kudos and real money when your script shines.
@@ -106,7 +108,7 @@ export default function Landing() {
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/50 via-primary to-primary/50" />
               <CardContent className="pt-12 pb-8 px-6">
                 <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Camera className="w-8 h-8 text-primary" />
+                  <img src={cameraIcon} alt="Camera" className="w-8 h-8" />
                 </div>
                 <h3 className="text-xl font-semibold mb-4">Act II: Review</h3>
                 <p className="text-muted-foreground">
@@ -148,10 +150,10 @@ export default function Landing() {
       <section className="py-24 px-4 bg-card relative overflow-hidden">
         {/* Decorative stars */}
         <div className="absolute top-10 left-10 opacity-10">
-          <Star className="w-20 h-20 text-primary fill-primary" />
+          <img src={starIcon} alt="Star" className="w-20 h-20" />
         </div>
         <div className="absolute bottom-10 right-10 opacity-10">
-          <Star className="w-16 h-16 text-primary fill-primary" />
+          <img src={starIcon} alt="Star" className="w-16 h-16" />
         </div>
         
         <div className="max-w-7xl mx-auto relative">
@@ -165,19 +167,19 @@ export default function Landing() {
               </p>
               <ul className="space-y-4">
                 <li className="flex items-start gap-3">
-                  <Star className="w-5 h-5 text-primary mt-1 flex-shrink-0 fill-primary" />
+                  <img src={starIcon} alt="Star" className="w-5 h-5 mt-1 flex-shrink-0" />
                   <span className="text-muted-foreground">
                     <strong className="text-foreground">Merit-Based Recognition:</strong> Award kudos based on craft, not obligation
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Star className="w-5 h-5 text-primary mt-1 flex-shrink-0 fill-primary" />
+                  <img src={starIcon} alt="Star" className="w-5 h-5 mt-1 flex-shrink-0" />
                   <span className="text-muted-foreground">
                     <strong className="text-foreground">Industry Community:</strong> Connect with fellow storytellers who understand the craft
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Star className="w-5 h-5 text-primary mt-1 flex-shrink-0 fill-primary" />
+                  <img src={starIcon} alt="Star" className="w-5 h-5 mt-1 flex-shrink-0" />
                   <span className="text-muted-foreground">
                     <strong className="text-foreground">Transparent Rankings:</strong> Watch your script climb the charts
                   </span>
@@ -235,7 +237,7 @@ export default function Landing() {
             <Card className="text-center" data-testid="card-earn-kudos">
               <CardContent className="pt-12 pb-8 px-6">
                 <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Star className="w-8 h-8 text-primary fill-primary" />
+                  <img src={starIcon} alt="Star" className="w-8 h-8" />
                 </div>
                 <h3 className="text-xl font-semibold mb-4">Earn Standing Ovations</h3>
                 <p className="text-muted-foreground">
@@ -247,7 +249,7 @@ export default function Landing() {
             <Card className="text-center" data-testid="card-readers-pay">
               <CardContent className="pt-12 pb-8 px-6">
                 <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Camera className="w-8 h-8 text-primary" />
+                  <img src={cameraIcon} alt="Camera" className="w-8 h-8" />
                 </div>
                 <h3 className="text-xl font-semibold mb-4">Sell Tickets</h3>
                 <p className="text-muted-foreground">
