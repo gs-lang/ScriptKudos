@@ -16,7 +16,7 @@ import type { Script, User, UserStats, Review } from "@shared/schema";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { MessageSquare, Star } from "lucide-react";
-import starIcon from "@assets/generated_images/mid-century_star_icon.png";
+import starIcon from "@assets/generated_images/retro_california_star_icon.png";
 
 type ScriptWithUser = Script & { user: User };
 type ReviewWithUser = Review & { reviewer: User };

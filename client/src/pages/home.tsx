@@ -10,10 +10,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Upload, Film, Award, TrendingUp, Star, MessageSquare, DollarSign, Sparkles, BarChart3, CheckCircle2, Circle, Trophy, Clapperboard, FileText, Eye } from "lucide-react";
 import { Link } from "wouter";
 import type { Script, UserStats, Review, User } from "@shared/schema";
-import filmReelIcon from "@assets/generated_images/mid-century_film_reel_icon.png";
-import clapperboardIcon from "@assets/generated_images/mid-century_film_clapperboard_icon.png";
-import trophyIcon from "@assets/generated_images/mid-century_trophy_award_icon.png";
-import starIcon from "@assets/generated_images/mid-century_star_icon.png";
+import filmReelIcon from "@assets/generated_images/retro_california_film_reel_icon.png";
+import clapperboardIcon from "@assets/generated_images/retro_california_clapperboard_icon.png";
+import trophyIcon from "@assets/generated_images/retro_california_trophy_icon.png";
+import starIcon from "@assets/generated_images/retro_california_star_icon.png";
 
 interface ScriptWithStats extends Script {
   reviewCount: number;
