@@ -180,14 +180,18 @@ Scriptkudos is a screenplay review platform where writers earn kudos to unlock s
 - 2024-11-26: Added Hollywood premiere theme throughout the site
   - Hero section with Hollywood premiere background image (red carpet, spotlights)
   - Hollywood-inspired logo with Oscar statuette and film elements
-  - Cinema icons: Film, Camera, Clapperboard, Star, Trophy, Sparkles
   - "Premiere" language for script activation (scripts "premiere" not "go live")
-  - Dashboard uses Hollywood terms: Productions, Critics Reviews, Awards, Royalties
-  - Red carpet aesthetic with spotlight effects and star decorations
+  - Dashboard uses Hollywood terms: Productions, Reviews, Kudos, Royalties
+  - Red carpet aesthetic with spotlight effects
+- 2024-11-26: Updated icons to modern, minimal aesthetic (Soho House style)
+  - Replaced classic Hollywood icons with contemporary alternatives
+  - PenTool (creative/writing), BookOpen (reading), Zap (energy), Target (achievement)
+  - Sparkles for kudos/recognition, Check for list items
+  - Removed filled Star, Trophy, Crown, Medal, Film, Clapperboard, Camera icons
 
 ## User Preferences
 
-- Design approach: Hollywood premiere theme with Oscars/awards show glamour
+- Design approach: Modern creative space aesthetic (Soho House style, not classic Academy)
 - Typography: Reading-optimized for long-form script content
 - Color scheme: Black and gold (cinema elegance)
 - Minimal animations: Only purposeful interactions
