@@ -120,8 +120,8 @@ export default function Landing() {
             <Card className="text-center relative overflow-hidden" data-testid="card-step-3">
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/50 via-primary to-primary/50" />
               <CardContent className="pt-12 pb-8 px-6">
-                <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Sparkles className="w-8 h-8 text-primary" />
+                <div className="w-32 h-32 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
+                  <img src={starIcon} alt="Premiere" className="w-16 h-16" />
                 </div>
                 <h3 className="text-xl font-semibold mb-4">Act III: Premiere</h3>
                 <p className="text-muted-foreground">
