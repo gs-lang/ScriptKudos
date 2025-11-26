@@ -97,7 +97,7 @@ export default function Landing() {
                 </div>
                 <h3 className="text-xl font-semibold mb-4">Act I: Submit</h3>
                 <p className="text-muted-foreground">
-                  Upload your screenplay, invest $100 in your premiere, and receive 50 kudos to award other writers.
+                  Upload your screenplay, invest $100 in the community, and receive 50 kudos to award other writers.
                 </p>
               </CardContent>
             </Card>
@@ -123,7 +123,7 @@ export default function Landing() {
                 </div>
                 <h3 className="text-xl font-semibold mb-4">Act III: Premiere</h3>
                 <p className="text-muted-foreground">
-                  Once you award all your kudos, your script goes live. The spotlight is yours — earn kudos from other writers.
+                  Once you award all your kudos, your script goes live. The spotlight is yours — earn kudos from other writers and fans.
                 </p>
               </CardContent>
             </Card>
