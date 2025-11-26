@@ -31,26 +31,26 @@ export default function Landing() {
         </div>
       </nav>
 
-      {/* Hero Section with Hollywood Premiere Background */}
-      <section className="relative h-[70vh] flex items-center justify-center overflow-hidden">
+      {/* Hero Image Section */}
+      <section className="relative h-[50vh] overflow-hidden">
         {/* Background Image */}
         <div 
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(${heroImage})` }}
         />
-        {/* Dark Wash Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-background" />
-        
-        {/* Spotlight Effect */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/20 via-transparent to-transparent" />
-        
-        <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
+        {/* Bottom gradient for smooth transition */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-background" />
+      </section>
+
+      {/* CTA Section Below Hero */}
+      <section className="py-16 px-4 bg-background">
+        <div className="text-center max-w-4xl mx-auto">
           <div className="flex items-center justify-center gap-2 mb-4">
             <img src={starIcon} alt="Star" className="w-12 h-12" />
             <span className="text-primary font-semibold tracking-widest uppercase text-sm">Your Screenplay Premiere Awaits</span>
             <img src={starIcon} alt="Star" className="w-12 h-12" />
           </div>
-          <p className="text-xl md:text-2xl text-white/90 mb-8 drop-shadow" data-testid="text-hero-subtitle">
+          <p className="text-xl md:text-2xl text-foreground mb-8" data-testid="text-hero-subtitle">
             Upload your screenplay, review others, and get yours reviewed. Earn kudos and real money when your script shines.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -60,7 +60,6 @@ export default function Landing() {
                 className="text-lg px-8 gap-2"
                 data-testid="button-get-started"
               >
-                <Trophy className="w-5 h-5" />
                 Start Your Journey
               </Button>
             </Link>
@@ -68,7 +67,7 @@ export default function Landing() {
               <Button
                 size="lg"
                 variant="outline"
-                className="text-lg px-8 bg-black/30 backdrop-blur border-white/30 text-white hover:bg-white/20"
+                className="text-lg px-8"
                 data-testid="button-login"
               >
                 Sign In
