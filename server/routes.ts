@@ -637,9 +637,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         reviewerId: userId,
       });
 
-      // Validate kudos value (1-10)
-      if (validatedData.kudosGiven < 1 || validatedData.kudosGiven > 10) {
-        return res.status(400).json({ message: "Kudos must be between 1 and 10" });
+      // Validate kudos value (2-10 minimum)
+      if (validatedData.kudosGiven < 2 || validatedData.kudosGiven > 10) {
+        return res.status(400).json({ message: "Kudos must be between 2 and 10" });
       }
 
       // Check if user already reviewed this script

@@ -493,12 +493,12 @@ export default function ReadPage({ params }: { params: { id: string } }) {
 
                     {/* Kudos Slider */}
                     <div className="space-y-3">
-                      <Label className="text-base">Distribute Kudos (1-10)</Label>
+                      <Label className="text-base">Distribute Kudos (2-10)</Label>
                       <div className="flex items-center gap-4">
                         <Slider
                           value={kudosValue}
                           onValueChange={setKudosValue}
-                          min={1}
+                          min={2}
                           max={10}
                           step={1}
                           className="flex-1"
