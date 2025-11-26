@@ -35,7 +35,7 @@ export default function Signup() {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       toast({
         title: "Account created!",
-        description: "Welcome to Scriptkudos. Let's get started!",
+        description: "Welcome to ScriptKudos. Let's get started!",
       });
       setLocation("/");
     },
@@ -57,8 +57,8 @@ export default function Signup() {
       <div className="py-4">
         <Link href="/">
           <div className="flex items-center gap-2 cursor-pointer hover-elevate px-3 py-2 rounded-md w-fit" data-testid="link-home-logo">
-            <img src={logoImage} alt="Scriptkudos Logo" className="w-10 h-10" />
-            <span className="font-bold text-xl">Scriptkudos</span>
+            <img src={logoImage} alt="ScriptKudos Logo" className="w-10 h-10" />
+            <span className="font-bold text-xl">ScriptKudos</span>
           </div>
         </Link>
       </div>
@@ -66,7 +66,7 @@ export default function Signup() {
         <Card className="w-full max-w-md" data-testid="card-signup">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl" data-testid="text-signup-title">Create Account</CardTitle>
-            <CardDescription>Join Scriptkudos and share your screenplays</CardDescription>
+            <CardDescription>Join ScriptKudos and share your screenplays</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>

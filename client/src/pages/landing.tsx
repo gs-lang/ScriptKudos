@@ -65,7 +65,7 @@ export default function Landing() {
       <nav className="absolute top-0 left-0 right-0 z-20 px-4 py-6">
         <div className="max-w-7xl mx-auto flex flex-col items-center gap-4">
           <div className="flex items-center">
-            <span className="font-bold text-4xl text-white drop-shadow-lg">Scriptkudos</span>
+            <span className="font-bold text-4xl text-white drop-shadow-lg">ScriptKudos</span>
           </div>
           <div className="flex items-center gap-3">
             <Link href="/login">
@@ -420,8 +420,8 @@ export default function Landing() {
       <footer className="py-8 px-4 border-t">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <img src={logoImage} alt="Scriptkudos Logo" className="w-8 h-8" />
-            <span className="font-semibold">Scriptkudos</span>
+            <img src={logoImage} alt="ScriptKudos Logo" className="w-8 h-8" />
+            <span className="font-semibold">ScriptKudos</span>
           </div>
           <p className="text-sm text-muted-foreground">
             Where screenwriters earn their standing ovation

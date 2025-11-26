@@ -1,8 +1,8 @@
-# Scriptkudos - Screenplay Review Platform
+# ScriptKudos - Screenplay Review Platform
 
 ## Overview
 
-Scriptkudos is a screenplay review platform where writers earn kudos to unlock script visibility by reviewing other writers' work. The platform uses a fair review system where every writer must contribute to the community before gaining visibility for their own work.
+ScriptKudos is a screenplay review platform where writers earn kudos to unlock script visibility by reviewing other writers' work. The platform uses a fair review system where every writer must contribute to the community before gaining visibility for their own work.
 
 ## Core Mechanics
 
