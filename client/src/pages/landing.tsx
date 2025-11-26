@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Film, Clapperboard, Star, Sparkles, Trophy, DollarSign, Wallet, Camera, ArrowRight, Check } from "lucide-react";
 import logoImage from "@assets/generated_images/hollywood_typewriter_oscar_logo.png";
-import heroImage from "@assets/generated_images/palm_springs_pool_with_hollywood_sign.png";
+import heroImage from "@assets/generated_images/palm_springs_with_large_hollywood_sign.png";
 import clapperboardIcon from "@assets/generated_images/mid-century_film_clapperboard_icon.png";
 import filmReelIcon from "@assets/generated_images/mid-century_film_reel_icon.png";
 import trophyIcon from "@assets/generated_images/mid-century_trophy_award_icon.png";
@@ -32,14 +32,12 @@ export default function Landing() {
       </nav>
 
       {/* Hero Image Section */}
-      <section className="relative h-[50vh] overflow-hidden">
-        {/* Background Image */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${heroImage})` }}
+      <section className="relative overflow-hidden">
+        <img 
+          src={heroImage} 
+          alt="Palm Springs with Hollywood Sign" 
+          className="w-full h-auto"
         />
-        {/* Bottom gradient for smooth transition */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-background" />
       </section>
 
       {/* CTA Section Below Hero */}
