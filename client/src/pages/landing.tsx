@@ -258,7 +258,6 @@ export default function Landing() {
 
           <div className="bg-card rounded-lg p-8 max-w-3xl mx-auto border border-primary/20">
             <div className="flex items-center justify-center gap-3 mb-6">
-              <Wallet className="w-6 h-6 text-primary" />
               <h3 className="text-xl font-semibold">The Writer's Payday</h3>
             </div>
             <div className="grid sm:grid-cols-2 gap-6 text-sm">
