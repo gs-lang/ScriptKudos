@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,6 +13,16 @@ import starIcon from "@assets/generated_images/retro_california_star_icon.png";
 import cashBagIcon from "@assets/generated_images/retro_california_cash_bag_icon.png";
 
 export default function Landing() {
+  const ctaSectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      ctaSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <div className="min-h-screen bg-background">
       {/* Navigation */}
@@ -41,7 +52,7 @@ export default function Landing() {
       </section>
 
       {/* CTA Section Below Hero */}
-      <section className="py-16 px-4 bg-background">
+      <section ref={ctaSectionRef} className="py-16 px-4 bg-background">
         <div className="text-center max-w-4xl mx-auto">
           <p className="text-xl md:text-2xl text-foreground mb-8" data-testid="text-hero-subtitle">
             Upload your screenplay, review others, and get yours reviewed. Earn kudos and real money when your script shines.
