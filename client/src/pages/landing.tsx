@@ -187,7 +187,7 @@ export default function Landing() {
                 A Fair Review System
               </h2>
               <p className="text-lg text-muted-foreground mb-6">
-                Like the Academy, every writer must engage with the community before their work is considered. Quality rises to the top.
+                Like the process for the Academy, every writer must engage with the community before their work is considered. Quality rises to the top.
               </p>
               <ul className="space-y-4">
                 <li className="flex items-start gap-3">
