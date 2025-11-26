@@ -450,7 +450,7 @@ export default function ReadPage({ params }: { params: { id: string } }) {
                                   </p>
                                 </div>
                                 <div className="flex items-center gap-1 bg-primary/10 px-3 py-1 rounded-full">
-                                  <img src={starIcon} alt="Kudos" className="w-4 h-4" />
+                                  <img src={starIcon} alt="Kudos" className="w-8 h-8" />
                                   <span className="font-semibold text-primary">{review.kudosGiven}</span>
                                 </div>
                               </div>

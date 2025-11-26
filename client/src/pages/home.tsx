@@ -98,7 +98,7 @@ export default function Home() {
           <Card data-testid="card-scripts-count">
             <CardContent className="pt-6">
               <div className="flex flex-col items-center text-center">
-                <img src={filmReelIcon} alt="Film" className="w-8 h-8 mb-2" />
+                <img src={filmReelIcon} alt="Film" className="w-16 h-16 mb-2" />
                 <p className="text-2xl font-bold" data-testid="text-total-scripts">
                   {scriptsLoading ? "..." : scriptsWithStats.length}
                 </p>
@@ -122,7 +122,7 @@ export default function Home() {
           <Card data-testid="card-total-reviews">
             <CardContent className="pt-6">
               <div className="flex flex-col items-center text-center">
-                <img src={clapperboardIcon} alt="Reviews" className="w-8 h-8 mb-2" />
+                <img src={clapperboardIcon} alt="Reviews" className="w-16 h-16 mb-2" />
                 <p className="text-2xl font-bold" data-testid="text-total-reviews">
                   {scriptsLoading ? "..." : totalReviews}
                 </p>
@@ -134,7 +134,7 @@ export default function Home() {
           <Card data-testid="card-total-kudos">
             <CardContent className="pt-6">
               <div className="flex flex-col items-center text-center">
-                <img src={trophyIcon} alt="Kudos" className="w-8 h-8 mb-2" />
+                <img src={trophyIcon} alt="Kudos" className="w-16 h-16 mb-2" />
                 <p className="text-2xl font-bold" data-testid="text-total-kudos">
                   {scriptsLoading ? "..." : totalKudos}
                 </p>
@@ -174,7 +174,7 @@ export default function Home() {
               <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-4">
                 <div>
                   <CardTitle className="flex items-center gap-2">
-                    <img src={filmReelIcon} alt="Film" className="w-5 h-5" />
+                    <img src={filmReelIcon} alt="Film" className="w-10 h-10" />
                     My Productions
                   </CardTitle>
                   <CardDescription>Box office performance of your screenplays</CardDescription>
@@ -437,7 +437,7 @@ function ScriptPerformanceCard({ script }: { script: ScriptWithStats }) {
             
             <div className="text-center">
               <div className="flex items-center justify-center gap-1 text-orange-500 mb-1">
-                <img src={starIcon} alt="Star" className="w-4 h-4" />
+                <img src={starIcon} alt="Star" className="w-8 h-8" />
                 <span className="text-xl font-bold" data-testid={`text-script-avg-${script.id}`}>
                   {script.averageRating || "-"}
                 </span>
