@@ -148,13 +148,6 @@ export default function Landing() {
 
       {/* Value Props - Awards Season */}
       <section className="py-24 px-4 bg-card relative overflow-hidden">
-        {/* Decorative stars */}
-        <div className="absolute top-10 left-10 opacity-10">
-          <img src={starIcon} alt="Star" className="w-40 h-40" />
-        </div>
-        <div className="absolute bottom-10 right-10 opacity-10">
-          <img src={starIcon} alt="Star" className="w-32 h-32" />
-        </div>
         
         <div className="max-w-7xl mx-auto relative">
           <div className="grid md:grid-cols-2 gap-12 items-center">
