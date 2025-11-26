@@ -45,9 +45,6 @@ export default function Landing() {
             <span className="text-primary font-semibold tracking-widest uppercase text-sm">Your Screenplay Premiere Awaits</span>
             <Star className="w-6 h-6 text-primary fill-primary" />
           </div>
-          <h1 className="text-4xl md:text-6xl font-bold mb-6 text-white drop-shadow-lg" data-testid="text-hero-title">
-            Walk the Red Carpet
-          </h1>
           <p className="text-xl md:text-2xl text-white/90 mb-8 drop-shadow" data-testid="text-hero-subtitle">
             Upload your screenplay, review others, and get yours reviewed. Earn kudos and real money when your script shines.
           </p>
