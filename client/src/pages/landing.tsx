@@ -179,19 +179,19 @@ export default function Landing() {
               </p>
               <ul className="space-y-4">
                 <li className="flex items-start gap-3">
-                  <Trophy className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+                  <img src={starIcon} alt="Star" className="w-10 h-10 mt-1 flex-shrink-0" />
                   <span className="text-muted-foreground">
                     <strong className="text-foreground">Get Featured:</strong> High-kudos scripts appear on the leaderboard
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Trophy className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+                  <img src={starIcon} alt="Star" className="w-10 h-10 mt-1 flex-shrink-0" />
                   <span className="text-muted-foreground">
                     <strong className="text-foreground">Honest Feedback:</strong> Learn from reviews and refine your voice
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Trophy className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+                  <img src={starIcon} alt="Star" className="w-10 h-10 mt-1 flex-shrink-0" />
                   <span className="text-muted-foreground">
                     <strong className="text-foreground">Network:</strong> Connect with writers who champion your work
                   </span>
