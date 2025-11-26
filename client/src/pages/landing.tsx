@@ -366,20 +366,24 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-8 px-4 border-t">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <img src={logoImage} alt="Scriptkudos Logo" className="w-8 h-8" />
-            <span className="font-semibold">Scriptkudos</span>
-          </div>
-          
+      {/* Founder Section */}
+      <section className="py-16 px-4 bg-card border-t border-b">
+        <div className="max-w-4xl mx-auto text-center">
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="ghost" size="sm" className="gap-2" data-testid="button-about-founder">
-                <User className="w-4 h-4" />
-                About Our Founder
-              </Button>
+              <div className="cursor-pointer group">
+                <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                  <User className="w-12 h-12 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold mb-2">Meet Our Founder</h3>
+                <p className="text-lg text-primary font-medium mb-4">Greg Silverman</p>
+                <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
+                  From creative executive to running Stampede Ventures — discover why Greg created ScriptKudos as a home for screenwriters everywhere.
+                </p>
+                <Button size="lg" className="gap-2" data-testid="button-about-founder">
+                  Read His Message
+                </Button>
+              </div>
             </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[80vh]">
               <DialogHeader>
@@ -409,7 +413,16 @@ export default function Landing() {
               </ScrollArea>
             </DialogContent>
           </Dialog>
-          
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="py-8 px-4 border-t">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <img src={logoImage} alt="Scriptkudos Logo" className="w-8 h-8" />
+            <span className="font-semibold">Scriptkudos</span>
+          </div>
           <p className="text-sm text-muted-foreground">
             Where screenwriters earn their standing ovation
           </p>
