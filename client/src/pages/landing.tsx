@@ -6,7 +6,7 @@ import logoImage from "@assets/generated_images/hollywood_typewriter_oscar_logo.
 import heroImage from "@assets/generated_images/massive_hollywood_sign_palm_springs.png";
 import clapperboardIcon from "@assets/generated_images/retro_california_clapperboard_icon.png";
 import filmReelIcon from "@assets/generated_images/retro_california_film_reel_icon.png";
-import trophyIcon from "@assets/generated_images/retro_california_trophy_icon.png";
+import trophyIcon from "@assets/generated_images/retro_california_oscar_icon.png";
 import cameraIcon from "@assets/generated_images/retro_california_camera_icon.png";
 import starIcon from "@assets/generated_images/retro_california_star_icon.png";
 

@@ -12,7 +12,7 @@ import { Link } from "wouter";
 import type { Script, UserStats, Review, User } from "@shared/schema";
 import filmReelIcon from "@assets/generated_images/retro_california_film_reel_icon.png";
 import clapperboardIcon from "@assets/generated_images/retro_california_clapperboard_icon.png";
-import trophyIcon from "@assets/generated_images/retro_california_trophy_icon.png";
+import trophyIcon from "@assets/generated_images/retro_california_oscar_icon.png";
 import starIcon from "@assets/generated_images/retro_california_star_icon.png";
 
 interface ScriptWithStats extends Script {
