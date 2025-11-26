@@ -49,7 +49,7 @@ export default function Landing() {
             Walk the Red Carpet
           </h1>
           <p className="text-xl md:text-2xl text-white/90 mb-8 drop-shadow" data-testid="text-hero-subtitle">
-            Upload your screenplay. Get reviewed by fellow writers. Earn kudos and real money when your script shines.
+            Upload your screenplay, review others, and get yours reviewed. Earn kudos and real money when your script shines.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/signup">
