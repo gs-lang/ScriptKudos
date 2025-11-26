@@ -5,7 +5,7 @@ import { setupAuth, isAuthenticated } from "./auth";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { insertScriptSchema, insertReviewSchema } from "@shared/schema";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
-import { seedScripts } from "./seedScripts";
+import { seedPublicDomainScripts } from "./seedPublicDomainScripts";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -13,7 +13,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Seed scripts for platform launch
   try {
-    await seedScripts();
+    await seedPublicDomainScripts();
   } catch (error) {
     console.error("Error during seed scripts:", error);
   }
