@@ -44,7 +44,7 @@ export default function Landing() {
 
     const timer = setTimeout(() => {
       if (ctaSectionRef.current) {
-        smoothScrollTo(ctaSectionRef.current, 2000);
+        smoothScrollTo(ctaSectionRef.current, 4000);
       }
     }, 5000);
 
