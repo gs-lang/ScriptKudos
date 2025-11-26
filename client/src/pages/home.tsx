@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Upload, PenTool, Award, TrendingUp, MessageSquare, DollarSign, Sparkles, BarChart3, CheckCircle2, Circle, Target, Zap, FileText, Eye } from "lucide-react";
+import { Upload, Film, Award, TrendingUp, Star, MessageSquare, DollarSign, Sparkles, BarChart3, CheckCircle2, Circle, Trophy, Clapperboard, FileText, Eye } from "lucide-react";
 import { Link } from "wouter";
 import type { Script, UserStats, Review, User } from "@shared/schema";
 
@@ -94,7 +94,7 @@ export default function Home() {
           <Card data-testid="card-scripts-count">
             <CardContent className="pt-6">
               <div className="flex flex-col items-center text-center">
-                <PenTool className="w-8 h-8 text-primary mb-2" />
+                <Film className="w-8 h-8 text-primary mb-2" />
                 <p className="text-2xl font-bold" data-testid="text-total-scripts">
                   {scriptsLoading ? "..." : scriptsWithStats.length}
                 </p>
@@ -118,11 +118,11 @@ export default function Home() {
           <Card data-testid="card-total-reviews">
             <CardContent className="pt-6">
               <div className="flex flex-col items-center text-center">
-                <MessageSquare className="w-8 h-8 text-primary mb-2" />
+                <Clapperboard className="w-8 h-8 text-primary mb-2" />
                 <p className="text-2xl font-bold" data-testid="text-total-reviews">
                   {scriptsLoading ? "..." : totalReviews}
                 </p>
-                <p className="text-xs text-muted-foreground">Reviews</p>
+                <p className="text-xs text-muted-foreground">Critics Reviews</p>
               </div>
             </CardContent>
           </Card>
@@ -130,11 +130,11 @@ export default function Home() {
           <Card data-testid="card-total-kudos">
             <CardContent className="pt-6">
               <div className="flex flex-col items-center text-center">
-                <Target className="w-8 h-8 text-primary mb-2" />
+                <Trophy className="w-8 h-8 text-primary mb-2" />
                 <p className="text-2xl font-bold" data-testid="text-total-kudos">
                   {scriptsLoading ? "..." : totalKudos}
                 </p>
-                <p className="text-xs text-muted-foreground">Kudos</p>
+                <p className="text-xs text-muted-foreground">Awards</p>
               </div>
             </CardContent>
           </Card>
@@ -170,7 +170,7 @@ export default function Home() {
               <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-4">
                 <div>
                   <CardTitle className="flex items-center gap-2">
-                    <PenTool className="w-5 h-5" />
+                    <Film className="w-5 h-5" />
                     My Productions
                   </CardTitle>
                   <CardDescription>Box office performance of your screenplays</CardDescription>
@@ -433,7 +433,7 @@ function ScriptPerformanceCard({ script }: { script: ScriptWithStats }) {
             
             <div className="text-center">
               <div className="flex items-center justify-center gap-1 text-orange-500 mb-1">
-                <BarChart3 className="w-4 h-4" />
+                <Star className="w-4 h-4" />
                 <span className="text-xl font-bold" data-testid={`text-script-avg-${script.id}`}>
                   {script.averageRating || "-"}
                 </span>

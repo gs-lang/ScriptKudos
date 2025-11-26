@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Award, TrendingUp, Target, Flame, Zap, FileText } from "lucide-react";
+import { Award, TrendingUp, Trophy, Crown, Medal, FileText } from "lucide-react";
 import { Link } from "wouter";
 import type { Script, User, UserStats } from "@shared/schema";
 
@@ -20,9 +20,9 @@ export default function LeaderboardPage() {
   });
 
   const getRankIcon = (index: number) => {
-    if (index === 0) return <Flame className="w-5 h-5 text-yellow-500" />;
-    if (index === 1) return <Zap className="w-5 h-5 text-gray-400" />;
-    if (index === 2) return <Zap className="w-5 h-5 text-amber-600" />;
+    if (index === 0) return <Crown className="w-5 h-5 text-yellow-500" />;
+    if (index === 1) return <Medal className="w-5 h-5 text-gray-400" />;
+    if (index === 2) return <Medal className="w-5 h-5 text-amber-600" />;
     return <span className="text-sm font-bold text-muted-foreground">#{index + 1}</span>;
   };
 
@@ -30,7 +30,7 @@ export default function LeaderboardPage() {
     <div className="min-h-screen bg-background">
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="flex items-center gap-3 mb-8">
-          <Target className="w-8 h-8 text-primary" />
+          <Trophy className="w-8 h-8 text-primary" />
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Leaderboard</h1>
             <p className="text-muted-foreground">Top scripts and writers in the community</p>
@@ -154,7 +154,7 @@ export default function LeaderboardPage() {
                   </div>
                 ) : (
                   <div className="text-center py-12 text-muted-foreground">
-                    <Target className="w-16 h-16 mx-auto mb-4 opacity-50" />
+                    <Trophy className="w-16 h-16 mx-auto mb-4 opacity-50" />
                     <p>No writers with kudos yet. Start reviewing to earn kudos!</p>
                   </div>
                 )}

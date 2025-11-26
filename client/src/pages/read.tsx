@@ -15,7 +15,7 @@ import { useLocation, Link } from "wouter";
 import type { Script, User, UserStats, Review } from "@shared/schema";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import { MessageSquare, Sparkles } from "lucide-react";
+import { MessageSquare, Star } from "lucide-react";
 
 type ScriptWithUser = Script & { user: User };
 type ReviewWithUser = Review & { reviewer: User };
@@ -449,7 +449,7 @@ export default function ReadPage({ params }: { params: { id: string } }) {
                                   </p>
                                 </div>
                                 <div className="flex items-center gap-1 bg-primary/10 px-3 py-1 rounded-full">
-                                  <Sparkles className="w-4 h-4 text-primary" />
+                                  <Star className="w-4 h-4 text-primary fill-primary" />
                                   <span className="font-semibold text-primary">{review.kudosGiven}</span>
                                 </div>
                               </div>
