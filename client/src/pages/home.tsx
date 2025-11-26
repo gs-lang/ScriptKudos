@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Upload, FileText, Award, TrendingUp, Star, MessageSquare, DollarSign, Eye, BarChart3, CheckCircle2, Circle } from "lucide-react";
+import { Upload, Film, Award, TrendingUp, Star, MessageSquare, DollarSign, Sparkles, BarChart3, CheckCircle2, Circle, Trophy, Clapperboard, FileText, Eye } from "lucide-react";
 import { Link } from "wouter";
 import type { Script, UserStats, Review, User } from "@shared/schema";
 
@@ -79,11 +79,14 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2" data-testid="text-welcome">
-            Welcome back, {user?.firstName || "Writer"}!
-          </h1>
+          <div className="flex items-center gap-3 mb-2">
+            <Star className="w-8 h-8 text-primary fill-primary" />
+            <h1 className="text-4xl font-bold" data-testid="text-welcome">
+              Welcome back, {user?.firstName || "Writer"}!
+            </h1>
+          </div>
           <p className="text-lg text-muted-foreground">
-            Track your screenplay performance and earnings
+            Your screenplay studio dashboard
           </p>
         </div>
 
@@ -91,11 +94,11 @@ export default function Home() {
           <Card data-testid="card-scripts-count">
             <CardContent className="pt-6">
               <div className="flex flex-col items-center text-center">
-                <FileText className="w-8 h-8 text-primary mb-2" />
+                <Film className="w-8 h-8 text-primary mb-2" />
                 <p className="text-2xl font-bold" data-testid="text-total-scripts">
                   {scriptsLoading ? "..." : scriptsWithStats.length}
                 </p>
-                <p className="text-xs text-muted-foreground">Total Scripts</p>
+                <p className="text-xs text-muted-foreground">Productions</p>
               </div>
             </CardContent>
           </Card>
@@ -103,11 +106,11 @@ export default function Home() {
           <Card data-testid="card-active-scripts">
             <CardContent className="pt-6">
               <div className="flex flex-col items-center text-center">
-                <Eye className="w-8 h-8 text-green-500 mb-2" />
+                <Sparkles className="w-8 h-8 text-green-500 mb-2" />
                 <p className="text-2xl font-bold" data-testid="text-active-scripts">
                   {scriptsLoading ? "..." : activeScripts.length}
                 </p>
-                <p className="text-xs text-muted-foreground">Active</p>
+                <p className="text-xs text-muted-foreground">In Premiere</p>
               </div>
             </CardContent>
           </Card>
@@ -115,11 +118,11 @@ export default function Home() {
           <Card data-testid="card-total-reviews">
             <CardContent className="pt-6">
               <div className="flex flex-col items-center text-center">
-                <MessageSquare className="w-8 h-8 text-blue-500 mb-2" />
+                <Clapperboard className="w-8 h-8 text-primary mb-2" />
                 <p className="text-2xl font-bold" data-testid="text-total-reviews">
                   {scriptsLoading ? "..." : totalReviews}
                 </p>
-                <p className="text-xs text-muted-foreground">Reviews Received</p>
+                <p className="text-xs text-muted-foreground">Critics Reviews</p>
               </div>
             </CardContent>
           </Card>
@@ -127,11 +130,11 @@ export default function Home() {
           <Card data-testid="card-total-kudos">
             <CardContent className="pt-6">
               <div className="flex flex-col items-center text-center">
-                <Award className="w-8 h-8 text-primary mb-2" />
+                <Trophy className="w-8 h-8 text-primary mb-2" />
                 <p className="text-2xl font-bold" data-testid="text-total-kudos">
                   {scriptsLoading ? "..." : totalKudos}
                 </p>
-                <p className="text-xs text-muted-foreground">Total Kudos</p>
+                <p className="text-xs text-muted-foreground">Awards</p>
               </div>
             </CardContent>
           </Card>
@@ -155,7 +158,7 @@ export default function Home() {
                 <p className="text-2xl font-bold" data-testid="text-cashed-out">
                   ${userStats?.kudosCashedOut || 0}
                 </p>
-                <p className="text-xs text-muted-foreground">Cashed Out</p>
+                <p className="text-xs text-muted-foreground">Royalties</p>
               </div>
             </CardContent>
           </Card>
@@ -166,8 +169,11 @@ export default function Home() {
             <Card data-testid="card-my-scripts">
               <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-4">
                 <div>
-                  <CardTitle>My Scripts</CardTitle>
-                  <CardDescription>Performance overview of your uploaded screenplays</CardDescription>
+                  <CardTitle className="flex items-center gap-2">
+                    <Film className="w-5 h-5" />
+                    My Productions
+                  </CardTitle>
+                  <CardDescription>Box office performance of your screenplays</CardDescription>
                 </div>
                 <Link href="/upload">
                   <Button size="sm" data-testid="button-upload-new">

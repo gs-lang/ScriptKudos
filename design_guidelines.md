@@ -2,15 +2,16 @@
 
 ## Design Approach
 
-**Selected Approach:** Design System (Material Design inspired) with productivity-focused patterns from Linear and Notion
+**Selected Approach:** Hollywood Premiere Theme with awards show glamour and cinema aesthetics
 
-**Justification:** This is a utility-focused platform where efficiency, readability, and clear workflows matter most. Users need to read lengthy scripts, track review progress, and manage submissions—prioritizing function over visual flair.
+**Justification:** This is a platform for screenwriters - people creating content for Hollywood. The design evokes the excitement of movie premieres, Oscar nights, and red carpet events while maintaining functionality for reading and reviewing scripts.
 
 **Key Design Principles:**
-- Clarity in status and progress tracking
-- Reading-optimized typography for long-form script content
-- Efficient navigation between reading, reviewing, and managing
-- Trust-building through transparency of the kudos system
+- Hollywood glamour with black and gold color scheme
+- Cinema-inspired iconography (film reels, clapperboards, cameras, stars, trophies)
+- "Premiere" language - scripts don't just "go live," they premiere
+- Awards/Oscars aesthetic for recognition and kudos
+- Red carpet atmosphere with spotlight effects
 
 ## Color Palette - Black & Gold
 
@@ -127,9 +128,17 @@
 ## Images
 
 **Hero Section (Landing Page):**
-Yes, include a hero image showing a screenplay page or writers collaborating (aspirational, professional photography). Hero should be 60vh with centered headline and CTA overlaid on blurred/darkened image background.
+Full-bleed Hollywood premiere hero image with red carpet, golden spotlights, and cinema equipment. 70vh with dark gradient overlay for text readability. Features star icons and "premiere" language.
 
-**No other decorative images needed** - focus is on script content and functionality.
+**Hollywood Elements Throughout:**
+- Star icons (filled gold) for premium/featured items
+- Film/camera icons for scripts and productions
+- Trophy icons for kudos and achievements
+- Clapperboard icons for actions and reviews
+- Sparkle effects for active/premiere status
+
+**Logo:**
+Custom Hollywood-inspired logo featuring typewriter merged with Oscar statuette and film elements, in black and gold.
 
 ## Page-Specific Layouts
 

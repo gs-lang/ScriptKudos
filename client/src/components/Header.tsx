@@ -12,7 +12,7 @@ import {
 import { FileText, Home, LogOut, Trophy, Upload, Wallet } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import logoImage from "@assets/generated_images/black_gold_typewriter_logo.png";
+import logoImage from "@assets/generated_images/hollywood_typewriter_oscar_logo.png";
 
 export function Header() {
   const { user, isAuthenticated } = useAuth();

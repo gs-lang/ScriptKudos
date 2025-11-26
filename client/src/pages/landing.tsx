@@ -1,8 +1,9 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { FileText, Users, TrendingUp, Award, DollarSign, Wallet } from "lucide-react";
-import logoImage from "@assets/generated_images/black_gold_typewriter_logo.png";
+import { Film, Clapperboard, Star, Sparkles, Trophy, DollarSign, Wallet, Camera } from "lucide-react";
+import logoImage from "@assets/generated_images/hollywood_typewriter_oscar_logo.png";
+import heroImage from "@assets/generated_images/hollywood_premiere_hero_image.png";
 
 export default function Landing() {
   return (
@@ -12,11 +13,11 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
             <img src={logoImage} alt="ScriptShare Logo" className="w-10 h-10" />
-            <span className="font-bold text-2xl">ScriptShare</span>
+            <span className="font-bold text-2xl text-white drop-shadow-lg">ScriptShare</span>
           </div>
           <div className="flex items-center gap-3">
             <Link href="/login">
-              <Button variant="ghost" data-testid="nav-login">Sign In</Button>
+              <Button variant="ghost" className="text-white hover:bg-white/20" data-testid="nav-login">Sign In</Button>
             </Link>
             <Link href="/signup">
               <Button data-testid="nav-signup">Get Started</Button>
@@ -25,31 +26,47 @@ export default function Landing() {
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden pt-16">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-background to-background" />
+      {/* Hero Section with Hollywood Premiere Background */}
+      <section className="relative h-[70vh] flex items-center justify-center overflow-hidden">
+        {/* Background Image */}
+        <div 
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url(${heroImage})` }}
+        />
+        {/* Dark Wash Gradient */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-background" />
+        
+        {/* Spotlight Effect */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/20 via-transparent to-transparent" />
+        
         <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
-          <h1 className="text-4xl md:text-6xl font-bold mb-6" data-testid="text-hero-title">
-            Kudos to you!!
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <Star className="w-6 h-6 text-primary fill-primary" />
+            <span className="text-primary font-semibold tracking-widest uppercase text-sm">Your Screenplay Premiere Awaits</span>
+            <Star className="w-6 h-6 text-primary fill-primary" />
+          </div>
+          <h1 className="text-4xl md:text-6xl font-bold mb-6 text-white drop-shadow-lg" data-testid="text-hero-title">
+            Walk the Red Carpet
           </h1>
-          <p className="text-xl md:text-2xl text-muted-foreground mb-8" data-testid="text-hero-subtitle">
-            Upload your screenplay, review others, and get discovered. Every review earns kudos, every kudo builds your reputation and your bottom line.
+          <p className="text-xl md:text-2xl text-white/90 mb-8 drop-shadow" data-testid="text-hero-subtitle">
+            Upload your screenplay. Get reviewed by fellow writers. Earn kudos and real money when your script shines.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/signup">
               <Button
                 size="lg"
-                className="text-lg px-8"
+                className="text-lg px-8 gap-2"
                 data-testid="button-get-started"
               >
-                Get Started
+                <Trophy className="w-5 h-5" />
+                Start Your Journey
               </Button>
             </Link>
             <Link href="/login">
               <Button
                 size="lg"
                 variant="outline"
-                className="text-lg px-8"
+                className="text-lg px-8 bg-black/30 backdrop-blur border-white/30 text-white hover:bg-white/20"
                 data-testid="button-login"
               >
                 Sign In
@@ -59,57 +76,67 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* How It Works */}
+      {/* How It Works - Cinema Steps */}
       <section className="py-24 px-4">
         <div className="max-w-7xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-semibold text-center mb-16" data-testid="text-how-it-works">
-            How It Works
-          </h2>
+          <div className="text-center mb-16">
+            <div className="flex items-center justify-center gap-3 mb-4">
+              <Clapperboard className="w-8 h-8 text-primary" />
+            </div>
+            <h2 className="text-2xl md:text-3xl font-semibold" data-testid="text-how-it-works">
+              Your Path to the Spotlight
+            </h2>
+            <p className="text-muted-foreground mt-2">Four acts to screenplay success</p>
+          </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <Card className="text-center" data-testid="card-step-1">
+            <Card className="text-center relative overflow-hidden" data-testid="card-step-1">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/50 via-primary to-primary/50" />
               <CardContent className="pt-12 pb-8 px-6">
                 <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <FileText className="w-8 h-8 text-primary" />
+                  <Film className="w-8 h-8 text-primary" />
                 </div>
-                <h3 className="text-xl font-semibold mb-4">1. Upload Your Script</h3>
+                <h3 className="text-xl font-semibold mb-4">Act I: Submit</h3>
                 <p className="text-muted-foreground">
-                  Upload your screenplay, contribute $100 to the community and receive 50 kudos to distribute.
+                  Upload your screenplay, invest $100 in your premiere, and receive 50 kudos to award other writers.
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="text-center" data-testid="card-step-2">
+            <Card className="text-center relative overflow-hidden" data-testid="card-step-2">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/50 via-primary to-primary/50" />
               <CardContent className="pt-12 pb-8 px-6">
                 <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Users className="w-8 h-8 text-primary" />
+                  <Camera className="w-8 h-8 text-primary" />
                 </div>
-                <h3 className="text-xl font-semibold mb-4">2. Distribute Your Kudos</h3>
+                <h3 className="text-xl font-semibold mb-4">Act II: Review</h3>
                 <p className="text-muted-foreground">
-                  Read other scripts and distribute all 50 kudos based on quality. Give 50 to one great script or spread across many.
+                  Read fellow screenwriters' work and distribute all 50 kudos. Award 50 to one masterpiece or spread across many.
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="text-center" data-testid="card-step-3">
+            <Card className="text-center relative overflow-hidden" data-testid="card-step-3">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/50 via-primary to-primary/50" />
               <CardContent className="pt-12 pb-8 px-6">
                 <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <TrendingUp className="w-8 h-8 text-primary" />
+                  <Sparkles className="w-8 h-8 text-primary" />
                 </div>
-                <h3 className="text-xl font-semibold mb-4">3. Get Discovered</h3>
+                <h3 className="text-xl font-semibold mb-4">Act III: Premiere</h3>
                 <p className="text-muted-foreground">
-                  Once you distribute all your kudos, your script goes live. Earn kudos from other writers and build your reputation.
+                  Once you award all your kudos, your script goes live. The spotlight is yours — earn kudos from other writers.
                 </p>
               </CardContent>
             </Card>
 
-            <Card className="text-center" data-testid="card-step-4">
+            <Card className="text-center relative overflow-hidden" data-testid="card-step-4">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/50 via-primary to-primary/50" />
               <CardContent className="pt-12 pb-8 px-6">
                 <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <DollarSign className="w-8 h-8 text-primary" />
+                  <Trophy className="w-8 h-8 text-primary" />
                 </div>
-                <h3 className="text-xl font-semibold mb-4">4. Turn In Your Kudos</h3>
+                <h3 className="text-xl font-semibold mb-4">Act IV: Triumph</h3>
                 <p className="text-muted-foreground">
-                  Cash out your earned kudos anytime. Each kudo can be redeemed for $1.
+                  Cash out your kudos anytime. Each kudos equals $1 — your talent translated into real earnings.
                 </p>
               </CardContent>
             </Card>
@@ -117,62 +144,70 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Value Props */}
-      <section className="py-24 px-4 bg-card">
-        <div className="max-w-7xl mx-auto">
+      {/* Value Props - Awards Season */}
+      <section className="py-24 px-4 bg-card relative overflow-hidden">
+        {/* Decorative stars */}
+        <div className="absolute top-10 left-10 opacity-10">
+          <Star className="w-20 h-20 text-primary fill-primary" />
+        </div>
+        <div className="absolute bottom-10 right-10 opacity-10">
+          <Star className="w-16 h-16 text-primary fill-primary" />
+        </div>
+        
+        <div className="max-w-7xl mx-auto relative">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-2xl md:text-3xl font-semibold mb-6">
                 A Fair Review System
               </h2>
               <p className="text-lg text-muted-foreground mb-6">
-                Every writer must contribute to the community before gaining visibility. This ensures quality feedback and genuine engagement.
+                Like the Academy, every writer must engage with the community before their work is considered. Quality rises to the top.
               </p>
               <ul className="space-y-4">
                 <li className="flex items-start gap-3">
-                  <Award className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+                  <Star className="w-5 h-5 text-primary mt-1 flex-shrink-0 fill-primary" />
                   <span className="text-muted-foreground">
-                    <strong className="text-foreground">Quality Over Quantity:</strong> Distribute kudos based on merit, not obligation
+                    <strong className="text-foreground">Merit-Based Recognition:</strong> Award kudos based on craft, not obligation
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Award className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+                  <Star className="w-5 h-5 text-primary mt-1 flex-shrink-0 fill-primary" />
                   <span className="text-muted-foreground">
-                    <strong className="text-foreground">Community Driven:</strong> Build connections with fellow screenwriters
+                    <strong className="text-foreground">Industry Community:</strong> Connect with fellow storytellers who understand the craft
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Award className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+                  <Star className="w-5 h-5 text-primary mt-1 flex-shrink-0 fill-primary" />
                   <span className="text-muted-foreground">
-                    <strong className="text-foreground">Transparent Metrics:</strong> Track your kudos and see what resonates
+                    <strong className="text-foreground">Transparent Rankings:</strong> Watch your script climb the charts
                   </span>
                 </li>
               </ul>
             </div>
             <div>
               <h2 className="text-2xl md:text-3xl font-semibold mb-6">
-                Build Your Reputation
+                Build Your Legacy
               </h2>
               <p className="text-lg text-muted-foreground mb-6">
-                Each kudos you receive is worth recognition in the community. Top scripts rise to the top through genuine peer review.
+                Every kudos is a vote of confidence from a fellow screenwriter. Top scripts get featured — like nominations for the big awards.
               </p>
               <ul className="space-y-4">
                 <li className="flex items-start gap-3">
-                  <Award className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+                  <Trophy className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
                   <span className="text-muted-foreground">
-                    <strong className="text-foreground">Earn Recognition:</strong> High-kudos scripts get featured and discovered
+                    <strong className="text-foreground">Get Featured:</strong> High-kudos scripts appear on the leaderboard
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Award className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+                  <Trophy className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
                   <span className="text-muted-foreground">
-                    <strong className="text-foreground">Constructive Feedback:</strong> Learn from reviews and improve your craft
+                    <strong className="text-foreground">Honest Feedback:</strong> Learn from reviews and refine your voice
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Award className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
+                  <Trophy className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
                   <span className="text-muted-foreground">
-                    <strong className="text-foreground">Network Effect:</strong> Connect with writers who appreciate your work
+                    <strong className="text-foreground">Network:</strong> Connect with writers who champion your work
                   </span>
                 </li>
               </ul>
@@ -181,15 +216,18 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Earn Money Section */}
+      {/* Earn Money Section - Box Office */}
       <section className="py-24 px-4" data-testid="section-earn-money">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <DollarSign className="w-8 h-8 text-primary" />
+            </div>
             <h2 className="text-2xl md:text-3xl font-semibold mb-4">
-              Turn Exceptional Writing Into Real Earnings
+              Your Box Office Returns
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              When other writers love your screenplay, you get paid. It's that simple.
+              When your screenplay captivates readers, you earn real money. It's your premiere payday.
             </p>
           </div>
           
@@ -197,11 +235,11 @@ export default function Landing() {
             <Card className="text-center" data-testid="card-earn-kudos">
               <CardContent className="pt-12 pb-8 px-6">
                 <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Award className="w-8 h-8 text-primary" />
+                  <Star className="w-8 h-8 text-primary fill-primary" />
                 </div>
-                <h3 className="text-xl font-semibold mb-4">Earn Kudos</h3>
+                <h3 className="text-xl font-semibold mb-4">Earn Standing Ovations</h3>
                 <p className="text-muted-foreground">
-                  When writers review your script and find it exceptional, they award you kudos. The better your writing, the more kudos you earn.
+                  When writers review your script and love it, they award you kudos. The more compelling your story, the more you earn.
                 </p>
               </CardContent>
             </Card>
@@ -209,11 +247,11 @@ export default function Landing() {
             <Card className="text-center" data-testid="card-readers-pay">
               <CardContent className="pt-12 pb-8 px-6">
                 <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Users className="w-8 h-8 text-primary" />
+                  <Camera className="w-8 h-8 text-primary" />
                 </div>
-                <h3 className="text-xl font-semibold mb-4">Readers Pay to Read</h3>
+                <h3 className="text-xl font-semibold mb-4">Sell Tickets</h3>
                 <p className="text-muted-foreground">
-                  Casual readers purchase kudos to unlock scripts. High-rated scripts command higher prices, and every kudos spent goes directly to you.
+                  Readers purchase kudos to access your script. Top-rated screenplays command premium prices — and every kudos spent is yours.
                 </p>
               </CardContent>
             </Card>
@@ -223,38 +261,38 @@ export default function Landing() {
                 <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
                   <DollarSign className="w-8 h-8 text-primary" />
                 </div>
-                <h3 className="text-xl font-semibold mb-4">Cash Out Anytime</h3>
+                <h3 className="text-xl font-semibold mb-4">Collect Your Royalties</h3>
                 <p className="text-muted-foreground">
-                  Convert your kudos to real dollars whenever you want. Each kudos equals $1 in your pocket. No minimum threshold, no waiting period.
+                  Convert kudos to dollars anytime. Each kudos equals $1. No minimums, no waiting — your talent pays immediately.
                 </p>
               </CardContent>
             </Card>
           </div>
 
-          <div className="bg-card rounded-lg p-8 max-w-3xl mx-auto">
+          <div className="bg-card rounded-lg p-8 max-w-3xl mx-auto border border-primary/20">
             <div className="flex items-center justify-center gap-3 mb-6">
               <Wallet className="w-6 h-6 text-primary" />
-              <h3 className="text-xl font-semibold">How Writers Earn</h3>
+              <h3 className="text-xl font-semibold">The Writer's Payday</h3>
             </div>
             <div className="grid sm:grid-cols-2 gap-6 text-sm">
               <div className="space-y-3">
                 <p className="flex items-start gap-2">
                   <span className="text-primary font-bold">1.</span>
-                  <span className="text-muted-foreground">Other writers review your script and award kudos based on quality</span>
+                  <span className="text-muted-foreground">Fellow writers read and award kudos based on quality</span>
                 </p>
                 <p className="flex items-start gap-2">
                   <span className="text-primary font-bold">2.</span>
-                  <span className="text-muted-foreground">Readers purchase access to your script using kudos they've bought</span>
+                  <span className="text-muted-foreground">Readers pay kudos to unlock and read your screenplay</span>
                 </p>
               </div>
               <div className="space-y-3">
                 <p className="flex items-start gap-2">
                   <span className="text-primary font-bold">3.</span>
-                  <span className="text-muted-foreground">Readers can tip extra kudos after reading if they loved your work</span>
+                  <span className="text-muted-foreground">Readers can tip extra kudos if they loved your work</span>
                 </p>
                 <p className="flex items-start gap-2">
                   <span className="text-primary font-bold">4.</span>
-                  <span className="text-muted-foreground">Cash out your kudos anytime at $1 per kudos through the Wallet</span>
+                  <span className="text-muted-foreground">Cash out anytime — $1 per kudos through your Wallet</span>
                 </p>
               </div>
             </div>
@@ -262,26 +300,48 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-24 px-4">
-        <div className="max-w-4xl mx-auto text-center">
+      {/* CTA Section - Premiere Night */}
+      <section className="py-24 px-4 relative overflow-hidden">
+        {/* Spotlight effects */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
+        
+        <div className="max-w-4xl mx-auto text-center relative">
+          <div className="flex items-center justify-center gap-2 mb-6">
+            <Star className="w-5 h-5 text-primary fill-primary" />
+            <Star className="w-6 h-6 text-primary fill-primary" />
+            <Star className="w-5 h-5 text-primary fill-primary" />
+          </div>
           <h2 className="text-2xl md:text-3xl font-semibold mb-6">
-            Ready to Share Your Screenplay?
+            Ready for Your Premiere?
           </h2>
           <p className="text-lg text-muted-foreground mb-8">
-            Join a community of screenwriters committed to honest feedback and mutual growth. Write something exceptional and get paid for it.
+            Join a community of screenwriters dedicated to celebrating great storytelling. Write something exceptional. Get the recognition you deserve.
           </p>
           <Link href="/signup">
             <Button
               size="lg"
-              className="text-lg px-8"
+              className="text-lg px-8 gap-2"
               data-testid="button-cta-signup"
             >
-              I am ready to publish my screenplay
+              <Clapperboard className="w-5 h-5" />
+              Start My Premiere
             </Button>
           </Link>
         </div>
       </section>
+
+      {/* Footer */}
+      <footer className="py-8 px-4 border-t">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <img src={logoImage} alt="ScriptShare Logo" className="w-8 h-8" />
+            <span className="font-semibold">ScriptShare</span>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Where screenwriters earn their standing ovation
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }

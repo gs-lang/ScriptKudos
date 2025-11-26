@@ -177,10 +177,18 @@ ScriptShare is a screenplay review platform where writers earn kudos to unlock s
 - 2024-11-25: Added custom typewriter/dollar sign logo
   - Logo appears on all pages (landing, login, signup, 404, authenticated pages)
   - Clickable home button that navigates to home/landing page
+- 2024-11-26: Added Hollywood premiere theme throughout the site
+  - Hero section with Hollywood premiere background image (red carpet, spotlights)
+  - Hollywood-inspired logo with Oscar statuette and film elements
+  - Cinema icons: Film, Camera, Clapperboard, Star, Trophy, Sparkles
+  - "Premiere" language for script activation (scripts "premiere" not "go live")
+  - Dashboard uses Hollywood terms: Productions, Critics Reviews, Awards, Royalties
+  - Red carpet aesthetic with spotlight effects and star decorations
 
 ## User Preferences
 
-- Design approach: Clean, productivity-focused with Material Design inspiration
+- Design approach: Hollywood premiere theme with Oscars/awards show glamour
 - Typography: Reading-optimized for long-form script content
+- Color scheme: Black and gold (cinema elegance)
 - Minimal animations: Only purposeful interactions
 - No mock data: All features use real backend integration

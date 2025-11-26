@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AlertCircle } from "lucide-react";
-import logoImage from "@assets/generated_images/black_gold_typewriter_logo.png";
+import logoImage from "@assets/generated_images/hollywood_typewriter_oscar_logo.png";
 
 export default function NotFound() {
   return (

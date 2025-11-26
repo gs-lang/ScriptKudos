@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
-import logoImage from "@assets/generated_images/black_gold_typewriter_logo.png";
+import logoImage from "@assets/generated_images/hollywood_typewriter_oscar_logo.png";
 
 export default function Signup() {
   const [, setLocation] = useLocation();
