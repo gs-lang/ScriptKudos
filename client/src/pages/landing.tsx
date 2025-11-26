@@ -63,17 +63,9 @@ export default function Landing() {
     <div className="min-h-screen bg-background">
       {/* Navigation */}
       <nav className="absolute top-0 left-0 right-0 z-20 px-4 py-6">
-        <div className="max-w-7xl mx-auto flex flex-col items-center gap-4">
+        <div className="max-w-7xl mx-auto flex justify-center">
           <div className="flex items-center">
             <span className="font-bold text-4xl text-white drop-shadow-lg">ScriptKudos</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link href="/login">
-              <Button variant="ghost" className="text-white hover:bg-white/20" data-testid="nav-login">Sign In</Button>
-            </Link>
-            <Link href="/signup">
-              <Button data-testid="nav-signup">Get Started</Button>
-            </Link>
           </div>
         </div>
       </nav>
