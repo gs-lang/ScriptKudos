@@ -336,9 +336,12 @@ export default function Landing() {
             <Star className="w-6 h-6 text-primary fill-primary" />
             <Star className="w-5 h-5 text-primary fill-primary" />
           </div>
-          <h2 className="text-2xl md:text-3xl font-semibold mb-6">
+          <h2 className="text-2xl md:text-3xl font-semibold mb-4">
             Ready for Your Premiere?
           </h2>
+          <p className="text-xl md:text-2xl font-medium text-primary mb-6">
+            Bet on yourself. Build your community.
+          </p>
           <p className="text-lg text-muted-foreground mb-8">
             Join a community of screenwriters dedicated to celebrating great storytelling. Write something exceptional. Get the recognition you deserve.
           </p>
