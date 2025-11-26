@@ -311,7 +311,7 @@ export default function UploadPage() {
               <CreditCard className="w-16 h-16 mx-auto mb-4 text-primary" />
               <CardTitle className="text-2xl">Payment Required</CardTitle>
               <CardDescription className="text-base">
-                To upload your screenplay, a one-time fee of $100 is required.
+                To upload your screenplay, a one-time fee of $75 is required.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -338,7 +338,7 @@ export default function UploadPage() {
               </div>
 
               <div className="text-center">
-                <p className="text-3xl font-bold text-primary mb-2">$100</p>
+                <p className="text-3xl font-bold text-primary mb-2">$75</p>
                 <p className="text-sm text-muted-foreground">One-time payment per screenplay</p>
               </div>
 
@@ -357,7 +357,7 @@ export default function UploadPage() {
                 ) : (
                   <>
                     <CreditCard className="w-4 h-4 mr-2" />
-                    Pay $100 & Upload Script
+                    Pay $75 & Upload Script
                   </>
                 )}
               </Button>

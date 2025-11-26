@@ -185,7 +185,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get the base URL for redirects
       const baseUrl = `${req.protocol}://${req.get('host')}`;
       
-      // Create Stripe checkout session for $100
+      // Create Stripe checkout session for $75
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
         line_items: [
@@ -196,7 +196,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 name: 'Screenplay Upload Fee',
                 description: 'Upload your screenplay and receive 50 kudos to distribute',
               },
-              unit_amount: 10000, // $100 in cents
+              unit_amount: 7500, // $75 in cents
             },
             quantity: 1,
           },
@@ -214,7 +214,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.createUploadPayment({
         userId,
         stripeSessionId: session.id,
-        amount: 10000,
+        amount: 7500,
         status: "pending",
       });
 
@@ -506,7 +506,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const unusedPayment = await storage.getUnusedUploadPayment(userId);
       if (!unusedPayment) {
         return res.status(402).json({ 
-          message: "Payment required. Please pay $100 to upload a screenplay.",
+          message: "Payment required. Please pay $75 to upload a screenplay.",
           requiresPayment: true 
         });
       }

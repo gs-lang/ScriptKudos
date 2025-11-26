@@ -7,13 +7,13 @@ Scriptkudos is a screenplay review platform where writers earn kudos to unlock s
 ## Core Mechanics
 
 ### Writer Flow
-1. **Pay to Upload**: Writers pay $100 via Stripe to unlock the ability to upload a screenplay
+1. **Pay to Upload**: Writers pay $75 via Stripe to unlock the ability to upload a screenplay
 2. **Upload Script**: After payment, writers upload their screenplay and receive 50 kudos to distribute. Script enters "pending_review" status
 3. **Distribute Kudos**: Writers distribute all 50 kudos to other scripts (1-10 kudos per review). Can give all 50 to one amazing script or spread across many. Cannot review own scripts
 4. **Activation**: Once a writer distributes all 50 kudos (reaching 0 remaining), their oldest pending script becomes active and visible to the community
 5. **Recognition**: Active scripts can receive kudos from other writers, building reputation
 6. **Kudos-to-Cash**: Kudos can be exchanged 1:1 for dollars at any time via the Wallet page
-7. **Multiple Scripts**: Writers can upload multiple scripts. Each script requires its own $100 payment + distributing 50 kudos to activate
+7. **Multiple Scripts**: Writers can upload multiple scripts. Each script requires its own $75 payment + distributing 50 kudos to activate
 
 ### Reader Flow (Pay-to-Read)
 1. **Buy Kudos**: Readers can purchase kudos on the Wallet page at $2 per kudos (minimum 5, maximum 1000)
