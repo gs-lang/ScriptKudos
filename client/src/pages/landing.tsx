@@ -45,11 +45,6 @@ export default function Landing() {
       {/* CTA Section Below Hero */}
       <section className="py-16 px-4 bg-background">
         <div className="text-center max-w-4xl mx-auto">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <img src={starIcon} alt="Star" className="w-12 h-12" />
-            <span className="text-primary font-semibold tracking-widest uppercase text-sm">Your Screenplay Premiere Awaits</span>
-            <img src={starIcon} alt="Star" className="w-12 h-12" />
-          </div>
           <p className="text-xl md:text-2xl text-foreground mb-8" data-testid="text-hero-subtitle">
             Upload your screenplay, review others, and get yours reviewed. Earn kudos and real money when your script shines.
           </p>
