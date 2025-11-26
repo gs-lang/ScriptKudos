@@ -9,6 +9,7 @@ import filmReelIcon from "@assets/generated_images/retro_california_film_reel_ic
 import trophyIcon from "@assets/generated_images/retro_california_oscar_icon.png";
 import cameraIcon from "@assets/generated_images/retro_camera_icon_solid_background.png";
 import starIcon from "@assets/generated_images/retro_california_star_icon.png";
+import cashBagIcon from "@assets/generated_images/retro_california_cash_bag_icon.png";
 
 export default function Landing() {
   return (
@@ -207,7 +208,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <div className="flex items-center justify-center gap-2 mb-4">
-              <DollarSign className="w-8 h-8 text-primary" />
+              <img src={cashBagIcon} alt="Cash Bag" className="w-12 h-12" />
             </div>
             <h2 className="text-2xl md:text-3xl font-semibold mb-4">
               Your Box Office Returns
@@ -244,8 +245,8 @@ export default function Landing() {
 
             <Card className="text-center" data-testid="card-cash-out">
               <CardContent className="pt-12 pb-8 px-6">
-                <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <DollarSign className="w-8 h-8 text-primary" />
+                <div className="w-32 h-32 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
+                  <img src={cashBagIcon} alt="Cash Bag" className="w-16 h-16" />
                 </div>
                 <h3 className="text-xl font-semibold mb-4">Collect Your Royalties</h3>
                 <p className="text-muted-foreground">
