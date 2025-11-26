@@ -250,59 +250,9 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Earn Money Section - Box Office */}
+      {/* The Writer's Payday Section */}
       <section className="py-24 px-4" data-testid="section-earn-money">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <img src={cashBagIcon} alt="Cash Bag" className="w-12 h-12" />
-            </div>
-            <h2 className="text-2xl md:text-3xl font-semibold mb-4">
-              Your Box Office Returns
-            </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              When your screenplay captivates readers, you earn real money. It's your premiere payday.
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-8 mb-12">
-            <Card className="text-center" data-testid="card-earn-kudos">
-              <CardContent className="pt-12 pb-8 px-6">
-                <div className="w-32 h-32 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <img src={starIcon} alt="Star" className="w-16 h-16" />
-                </div>
-                <h3 className="text-xl font-semibold mb-4">Earn Standing Ovations</h3>
-                <p className="text-muted-foreground">
-                  When writers review your script and love it, they award you kudos. The more compelling your story, the more you earn.
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="text-center" data-testid="card-readers-pay">
-              <CardContent className="pt-12 pb-8 px-6">
-                <div className="w-32 h-32 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <img src={cameraIcon} alt="Camera" className="w-16 h-16" />
-                </div>
-                <h3 className="text-xl font-semibold mb-4">Sell Tickets</h3>
-                <p className="text-muted-foreground">
-                  Readers purchase kudos to access your script. Top-rated screenplays command premium prices — and every kudos spent is yours.
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="text-center" data-testid="card-cash-out">
-              <CardContent className="pt-12 pb-8 px-6">
-                <div className="w-32 h-32 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <img src={cashBagIcon} alt="Cash Bag" className="w-16 h-16" />
-                </div>
-                <h3 className="text-xl font-semibold mb-4">Collect Your Royalties</h3>
-                <p className="text-muted-foreground">
-                  Convert kudos to dollars anytime. Each kudos equals $1. No minimums, no waiting — your talent pays immediately.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-
           <div className="relative max-w-3xl mx-auto">
             {/* Retro California decorative background */}
             <div className="absolute inset-0 bg-gradient-to-br from-[#F4A261]/20 via-[#7ECEC8]/20 to-[#E76F51]/20 rounded-2xl" />
