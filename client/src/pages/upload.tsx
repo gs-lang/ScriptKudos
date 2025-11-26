@@ -302,7 +302,7 @@ export default function UploadPage() {
               Upload Your Screenplay
             </h1>
             <p className="text-lg text-muted-foreground">
-              Join the ScriptShare community of screenwriters
+              Join the Scriptkudos community of screenwriters
             </p>
           </div>
 

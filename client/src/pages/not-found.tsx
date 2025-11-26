@@ -10,8 +10,8 @@ export default function NotFound() {
       <div className="py-4">
         <Link href="/">
           <div className="flex items-center gap-2 cursor-pointer hover-elevate px-3 py-2 rounded-md w-fit" data-testid="link-home-logo">
-            <img src={logoImage} alt="ScriptShare Logo" className="w-10 h-10" />
-            <span className="font-bold text-xl">ScriptShare</span>
+            <img src={logoImage} alt="Scriptkudos Logo" className="w-10 h-10" />
+            <span className="font-bold text-xl">Scriptkudos</span>
           </div>
         </Link>
       </div>
