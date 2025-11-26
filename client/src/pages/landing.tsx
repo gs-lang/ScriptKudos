@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Film, Clapperboard, Star, Sparkles, Trophy, DollarSign, Wallet, Camera, ArrowRight, Check } from "lucide-react";
 import logoImage from "@assets/generated_images/hollywood_typewriter_oscar_logo.png";
-import heroImage from "@assets/generated_images/giant_hollywood_sign_small_mountains.png";
+import heroImage from "@assets/generated_images/massive_hollywood_sign_palm_springs.png";
 import clapperboardIcon from "@assets/generated_images/retro_california_clapperboard_icon.png";
 import filmReelIcon from "@assets/generated_images/retro_california_film_reel_icon.png";
 import trophyIcon from "@assets/generated_images/retro_california_trophy_icon.png";
@@ -14,11 +14,11 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-background">
       {/* Navigation */}
-      <nav className="absolute top-0 left-0 right-0 z-20 px-4 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <img src={logoImage} alt="Scriptkudos Logo" className="w-10 h-10" />
-            <span className="font-bold text-2xl text-white drop-shadow-lg">Scriptkudos</span>
+      <nav className="absolute top-0 left-0 right-0 z-20 px-4 py-6">
+        <div className="max-w-7xl mx-auto flex flex-col items-center gap-4">
+          <div className="flex items-center gap-3">
+            <img src={logoImage} alt="Scriptkudos Logo" className="w-15 h-15" />
+            <span className="font-bold text-4xl text-white drop-shadow-lg">Scriptkudos</span>
           </div>
           <div className="flex items-center gap-3">
             <Link href="/login">
