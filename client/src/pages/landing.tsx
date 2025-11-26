@@ -303,30 +303,36 @@ export default function Landing() {
             </Card>
           </div>
 
-          <div className="bg-card rounded-lg p-8 max-w-3xl mx-auto border border-primary/20">
-            <div className="flex items-center justify-center gap-3 mb-6">
-              <h3 className="text-xl font-semibold">The Writer's Payday</h3>
-            </div>
-            <div className="grid sm:grid-cols-2 gap-6 text-sm">
-              <div className="space-y-3">
-                <p className="flex items-start gap-2">
-                  <span className="text-primary font-bold">1.</span>
-                  <span className="text-muted-foreground">Fellow writers read and award kudos based on quality</span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-primary font-bold">2.</span>
-                  <span className="text-muted-foreground">Readers pay kudos to unlock and read your screenplay</span>
-                </p>
+          <div className="relative max-w-3xl mx-auto">
+            {/* Retro California decorative background */}
+            <div className="absolute inset-0 bg-gradient-to-br from-[#F4A261]/20 via-[#7ECEC8]/20 to-[#E76F51]/20 rounded-2xl" />
+            <div className="relative bg-card/80 backdrop-blur-sm rounded-2xl p-8 border-2 border-[#F4A261]/30 shadow-lg">
+              <div className="flex items-center justify-center gap-3 mb-6">
+                <img src={cashBagIcon} alt="" className="w-8 h-8" />
+                <h3 className="text-2xl font-bold bg-gradient-to-r from-[#E76F51] via-[#F4A261] to-[#E9C46A] bg-clip-text text-transparent">The Writer's Payday</h3>
+                <img src={cashBagIcon} alt="" className="w-8 h-8" />
               </div>
-              <div className="space-y-3">
-                <p className="flex items-start gap-2">
-                  <span className="text-primary font-bold">3.</span>
-                  <span className="text-muted-foreground">Readers can tip extra kudos if they loved your work</span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-primary font-bold">4.</span>
-                  <span className="text-muted-foreground">Cash out anytime — $1 per kudos through your Wallet</span>
-                </p>
+              <div className="grid sm:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div className="flex items-start gap-3 p-3 rounded-xl bg-[#7ECEC8]/10 border border-[#7ECEC8]/20">
+                    <span className="flex-shrink-0 w-8 h-8 rounded-full bg-[#7ECEC8] text-white font-bold flex items-center justify-center text-sm">1</span>
+                    <span className="text-foreground">Fellow writers read and award kudos based on quality</span>
+                  </div>
+                  <div className="flex items-start gap-3 p-3 rounded-xl bg-[#F4A261]/10 border border-[#F4A261]/20">
+                    <span className="flex-shrink-0 w-8 h-8 rounded-full bg-[#F4A261] text-white font-bold flex items-center justify-center text-sm">2</span>
+                    <span className="text-foreground">Readers pay kudos to unlock and read your screenplay</span>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  <div className="flex items-start gap-3 p-3 rounded-xl bg-[#E76F51]/10 border border-[#E76F51]/20">
+                    <span className="flex-shrink-0 w-8 h-8 rounded-full bg-[#E76F51] text-white font-bold flex items-center justify-center text-sm">3</span>
+                    <span className="text-foreground">Readers can tip extra kudos if they loved your work</span>
+                  </div>
+                  <div className="flex items-start gap-3 p-3 rounded-xl bg-[#E9C46A]/10 border border-[#E9C46A]/20">
+                    <span className="flex-shrink-0 w-8 h-8 rounded-full bg-[#E9C46A] text-white font-bold flex items-center justify-center text-sm">4</span>
+                    <span className="text-foreground">Cash out anytime — $1 per kudos through your Wallet</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
