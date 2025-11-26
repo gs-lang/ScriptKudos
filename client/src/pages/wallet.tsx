@@ -317,7 +317,7 @@ export default function Wallet() {
             Buy Kudos
           </CardTitle>
           <CardDescription>
-            Purchase kudos to read and rate screenplays. Each kudos costs $2.
+            Purchase kudos to read and rate screenplays. Each kudos costs $1.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -366,7 +366,7 @@ export default function Wallet() {
               <div className="space-y-2">
                 <Label>You'll Pay</Label>
                 <div className="h-9 px-3 border rounded-md flex items-center bg-muted font-semibold">
-                  ${(parseInt(purchaseAmount) || 0) * 2}
+                  ${(parseInt(purchaseAmount) || 0) * 1}
                 </div>
               </div>
             </div>
@@ -385,7 +385,7 @@ export default function Wallet() {
             ) : (
               <>
                 <CreditCard className="w-4 h-4 mr-2" />
-                Buy {purchaseAmount} Kudos for ${(parseInt(purchaseAmount) || 0) * 2}
+                Buy {purchaseAmount} Kudos for ${(parseInt(purchaseAmount) || 0) * 1}
               </>
             )}
           </Button>
