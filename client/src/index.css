@@ -286,4 +286,50 @@
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
   }
+
+  /* Bauhaus/Soho House Icon Styling */
+  .icon-refined {
+    stroke-width: 1.5;
+    transition: all 0.2s ease;
+  }
+
+  .icon-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+  }
+
+  .icon-container-small {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .icon-container-large {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .icon-container-xl {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .icon-container-primary {
+    background-color: hsl(var(--primary) / 0.08);
+    border: 1px solid hsl(var(--primary) / 0.15);
+  }
+
+  .icon-container-primary:hover {
+    background-color: hsl(var(--primary) / 0.12);
+    border-color: hsl(var(--primary) / 0.25);
+  }
+
+  .icon-container-neutral {
+    background-color: transparent;
+  }
+
+  .icon-refined svg {
+    stroke-width: 1.5 !important;
+  }
 }
