@@ -296,11 +296,8 @@ export default function Landing() {
           <h2 className="text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-[#E76F51] via-[#F4A261] to-[#E9C46A] bg-clip-text text-transparent">
             Ready for Your Premiere?
           </h2>
-          <p className="text-xl md:text-2xl font-semibold mb-6 bg-gradient-to-r from-[#7ECEC8] to-[#F4A261] bg-clip-text text-transparent">
+          <p className="text-xl md:text-2xl font-semibold mb-8 bg-gradient-to-r from-[#7ECEC8] to-[#F4A261] bg-clip-text text-transparent">
             Bet on yourself. Build your community.
-          </p>
-          <p className="text-lg text-foreground/80 mb-8 max-w-2xl mx-auto">
-            Join a community of screenwriters dedicated to celebrating great storytelling. Write something exceptional. Get the recognition you deserve.
           </p>
           <Link href="/signup">
             <Button
