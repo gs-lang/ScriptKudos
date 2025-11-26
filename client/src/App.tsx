@@ -13,6 +13,7 @@ import Signup from "@/pages/signup";
 import UploadPage from "@/pages/upload";
 import BrowsePage from "@/pages/browse";
 import ReadPage from "@/pages/read";
+import ReviewPage from "@/pages/review";
 import WalletPage from "@/pages/wallet";
 import LeaderboardPage from "@/pages/leaderboard";
 
@@ -34,6 +35,7 @@ function Router() {
             <Route path="/" component={Home} />
             <Route path="/upload" component={UploadPage} />
             <Route path="/browse" component={BrowsePage} />
+            <Route path="/review" component={ReviewPage} />
             <Route path="/read/:id" component={ReadPage} />
             <Route path="/wallet" component={WalletPage} />
             <Route path="/leaderboard" component={LeaderboardPage} />

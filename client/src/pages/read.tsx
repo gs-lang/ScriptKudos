@@ -220,7 +220,7 @@ export default function ReadPage({ params }: { params: { id: string } }) {
           <CardContent className="pt-8 text-center">
             <FileText className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
             <p className="text-lg mb-4">Script not found</p>
-            <Button onClick={() => setLocation("/browse")}>Browse Scripts</Button>
+            <Button onClick={() => setLocation("/")}>Go to Dashboard</Button>
           </CardContent>
         </Card>
       </div>
@@ -244,12 +244,12 @@ export default function ReadPage({ params }: { params: { id: string } }) {
         <div className="mb-8">
           <Button
             variant="ghost"
-            onClick={() => setLocation("/browse")}
+            onClick={() => setLocation("/")}
             className="mb-4"
             data-testid="button-back"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Browse
+            Back to Dashboard
           </Button>
           <div className="flex items-start justify-between gap-4 mb-4">
             <div className="flex-1">

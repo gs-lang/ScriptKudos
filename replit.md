@@ -54,7 +54,7 @@ ScriptKudos is a screenplay review platform where writers earn kudos to unlock s
 ### Scripts
 - id, userId, title, genre, logline, filePath
 - status (pending_review, active)
-- totalKudosReceived, createdAt
+- totalKudosReceived, readCount, createdAt
 
 ### Reviews
 - id, reviewerId, scriptId, kudosGiven
@@ -95,12 +95,13 @@ ScriptKudos is a screenplay review platform where writers earn kudos to unlock s
 2. Click "Get Started" → Navigate to signup page
 3. Fill in email, password, first name, last name → Create account
 4. Redirected to dashboard (empty state)
-5. Go to Upload → Pay $100 via Stripe checkout
+5. Go to Upload → Pay $75 via Stripe checkout
 6. After payment verification, upload screenplay
 7. Receive 50 kudos to distribute
-8. Browse available scripts
-9. Read scripts and distribute all 50 kudos (to one or many scripts)
-10. Script becomes active and visible to community
+8. Click "Review Scripts" → Get randomly assigned a script to review
+9. Read assigned script and distribute kudos (2-10 per review)
+10. After review, automatically get next random script assigned
+11. Once all 50 kudos distributed, script becomes active and visible
 
 ### Returning User Journey
 1. Login → Dashboard with comprehensive performance metrics
@@ -119,7 +120,8 @@ ScriptKudos is a screenplay review platform where writers earn kudos to unlock s
 - **Signup** (`/signup`): Registration form with email, password, first name, last name
 - **Dashboard** (`/`): Home for logged-in users with comprehensive script performance metrics, earnings tracking, tabbed script filtering (All/Active/Pending), recent reviews, and quick action links
 - **Upload** (`/upload`): Script upload form with file uploader
-- **Browse** (`/browse`): Grid of active scripts with search, genre filters, and sorting
+- **Review** (`/review`): Random script assignment page for kudos distribution
+- **Browse** (`/browse`): Grid of active scripts with search, genre filters, and sorting (legacy, for direct access)
 - **Read** (`/read/:id`): Script reader with iframe viewer, review panel, and kudos distribution
 - **Wallet** (`/wallet`): Kudos-to-cash conversion at $1 per kudos with payout history
 - **Leaderboard** (`/leaderboard`): Trending scripts and top writers rankings
@@ -183,6 +185,14 @@ ScriptKudos is a screenplay review platform where writers earn kudos to unlock s
   - "Premiere" language for script activation (scripts "premiere" not "go live")
   - Dashboard uses Hollywood terms: Productions, Reviews, Kudos, Royalties
   - Red carpet aesthetic with spotlight effects
+- 2024-11-26: Implemented random script assignment for balanced review distribution
+  - Added `/review` page that assigns random scripts to reviewers
+  - Scripts weighted by lowest read count for balanced exposure
+  - Added `readCount` field to scripts table for tracking
+  - Created 8 seed scripts for platform launch
+  - Replaced Browse navigation with Review in header/dashboard
+  - After reviewing, users automatically get next random script
+
 ## User Preferences
 
 - Design approach: Hollywood premiere theme with modern icon aesthetics

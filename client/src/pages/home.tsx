@@ -307,11 +307,11 @@ export default function Home() {
                     )}
                   </div>
 
-                  <Link href="/browse">
+                  <Link href="/review">
                     <Button className="w-full" data-testid="button-continue-reviewing">
                       {reviewProgress.kudosRemaining > 0 
                         ? `Distribute ${reviewProgress.kudosRemaining} More Kudos`
-                        : 'Browse Scripts'}
+                        : 'Review More Scripts'}
                     </Button>
                   </Link>
                 </CardContent>
@@ -323,10 +323,10 @@ export default function Home() {
                 <CardTitle className="text-lg">Quick Actions</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                <Link href="/browse">
-                  <Button variant="outline" className="w-full justify-start" data-testid="button-browse">
+                <Link href="/review">
+                  <Button variant="outline" className="w-full justify-start" data-testid="button-review">
                     <Eye className="w-4 h-4 mr-2" />
-                    Browse Scripts
+                    Review Scripts
                   </Button>
                 </Link>
                 <Link href="/wallet">

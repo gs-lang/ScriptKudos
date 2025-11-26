@@ -58,14 +58,14 @@ export function Header() {
                 Dashboard
               </Button>
             </Link>
-            <Link href="/browse">
+            <Link href="/review">
               <Button
-                variant={location === "/browse" || location.startsWith("/read") ? "secondary" : "ghost"}
+                variant={location === "/review" || location.startsWith("/read") ? "secondary" : "ghost"}
                 className="gap-2"
-                data-testid="nav-browse"
+                data-testid="nav-review"
               >
                 <FileText className="w-4 h-4" />
-                Browse Scripts
+                Review Scripts
               </Button>
             </Link>
             <Link href="/upload">
@@ -130,10 +130,10 @@ export function Header() {
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <Link href="/browse">
-                  <div className="flex items-center gap-2 w-full cursor-pointer" data-testid="menu-browse">
+                <Link href="/review">
+                  <div className="flex items-center gap-2 w-full cursor-pointer" data-testid="menu-review">
                     <FileText className="w-4 h-4" />
-                    Browse Scripts
+                    Review Scripts
                   </div>
                 </Link>
               </DropdownMenuItem>
@@ -186,14 +186,14 @@ export function Header() {
             <span className="text-xs">Home</span>
           </Button>
         </Link>
-        <Link href="/browse">
+        <Link href="/review">
           <Button
-            variant={location === "/browse" || location.startsWith("/read") ? "secondary" : "ghost"}
+            variant={location === "/review" || location.startsWith("/read") ? "secondary" : "ghost"}
             size="sm"
             className="gap-1"
           >
             <FileText className="w-4 h-4" />
-            <span className="text-xs">Browse</span>
+            <span className="text-xs">Review</span>
           </Button>
         </Link>
         <Link href="/upload">

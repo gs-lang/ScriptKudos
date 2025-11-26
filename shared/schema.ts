@@ -64,6 +64,8 @@ export const scripts = pgTable("scripts", {
   filePath: text("file_path").notNull(),
   status: varchar("status", { length: 50 }).notNull().default("pending_review"),
   totalKudosReceived: integer("total_kudos_received").notNull().default(0),
+  readCount: integer("read_count").notNull().default(0),
+  isSeed: integer("is_seed").notNull().default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

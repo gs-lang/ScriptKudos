@@ -5,10 +5,18 @@ import { setupAuth, isAuthenticated } from "./auth";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { insertScriptSchema, insertReviewSchema } from "@shared/schema";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
+import { seedScripts } from "./seedScripts";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
+  
+  // Seed scripts for platform launch
+  try {
+    await seedScripts();
+  } catch (error) {
+    console.error("Error during seed scripts:", error);
+  }
 
   // User stats route
   app.get("/api/user/stats", isAuthenticated, async (req: any, res) => {
@@ -541,6 +549,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get next script for review (random, balanced by read count)
+  // Must be defined BEFORE /api/scripts/:id to avoid route conflict
+  app.get("/api/scripts/next-for-review", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const skipIdsParam = req.query.skipIds as string | undefined;
+      const skipIds = skipIdsParam ? skipIdsParam.split(',').filter(Boolean) : [];
+      
+      const nextScript = await storage.getNextScriptForReview(userId, skipIds);
+      
+      if (!nextScript) {
+        return res.status(200).json({ 
+          noScriptsAvailable: true,
+          message: "No scripts available for review. You may have reviewed all available scripts." 
+        });
+      }
+      
+      res.json(nextScript);
+    } catch (error) {
+      console.error("Error fetching next script:", error);
+      res.status(500).json({ message: "Failed to fetch next script" });
+    }
+  });
+
   app.get("/api/scripts/my-scripts/stats", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
@@ -665,6 +697,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Create review
       const review = await storage.createReview(validatedData);
+
+      // Increment read count now that review is submitted (not on assignment)
+      await storage.incrementScriptReadCount(validatedData.scriptId);
 
       // Update script kudos
       await storage.updateScriptKudos(validatedData.scriptId, validatedData.kudosGiven);

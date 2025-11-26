@@ -25,7 +25,7 @@ import {
   type InsertScriptAccess,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, asc, sql, and } from "drizzle-orm";
+import { eq, desc, asc, sql, and, notInArray } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -42,6 +42,9 @@ export interface IStorage {
   getActiveScripts(genre?: string, sortBy?: string, search?: string): Promise<(Script & { user: User })[]>;
   updateScriptStatus(id: string, status: string): Promise<void>;
   updateScriptKudos(id: string, kudos: number): Promise<void>;
+  getNextScriptForReview(userId: string, skipIds?: string[]): Promise<(Script & { user: User }) | undefined>;
+  incrementScriptReadCount(scriptId: string): Promise<void>;
+  createSeedScript(script: InsertScript & { isSeed: number }): Promise<Script>;
 
   // Review operations
   createReview(review: InsertReview): Promise<Review>;
@@ -183,6 +186,57 @@ export class DatabaseStorage implements IStorage {
       .where(eq(scripts.id, id));
   }
 
+  async getNextScriptForReview(userId: string, skipIds: string[] = []): Promise<(Script & { user: User }) | undefined> {
+    const reviewedScripts = await db
+      .select({ scriptId: reviews.scriptId })
+      .from(reviews)
+      .where(eq(reviews.reviewerId, userId));
+    
+    const reviewedIds = reviewedScripts.map(r => r.scriptId);
+    const excludeIds = [...reviewedIds, ...skipIds];
+    
+    const conditions = [
+      eq(scripts.status, "active"),
+      sql`${scripts.userId} != ${userId}`
+    ];
+    
+    if (excludeIds.length > 0) {
+      conditions.push(notInArray(scripts.id, excludeIds));
+    }
+    
+    const result = await db
+      .select()
+      .from(scripts)
+      .leftJoin(users, eq(scripts.userId, users.id))
+      .where(and(...conditions))
+      .orderBy(asc(scripts.readCount), sql`RANDOM()`)
+      .limit(1);
+    
+    if (result.length === 0 || result[0].users === null) return undefined;
+    
+    return {
+      ...result[0].scripts,
+      user: result[0].users!,
+    };
+  }
+
+  async incrementScriptReadCount(scriptId: string): Promise<void> {
+    await db
+      .update(scripts)
+      .set({
+        readCount: sql`${scripts.readCount} + 1`,
+      })
+      .where(eq(scripts.id, scriptId));
+  }
+
+  async createSeedScript(scriptData: InsertScript & { isSeed: number }): Promise<Script> {
+    const [script] = await db.insert(scripts).values({
+      ...scriptData,
+      status: "active",
+    }).returning();
+    return script;
+  }
+
   // Review operations
   async createReview(reviewData: InsertReview): Promise<Review> {
     const [review] = await db.insert(reviews).values(reviewData).returning();
@@ -281,8 +335,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createUserStats(statsData: InsertUserStats): Promise<UserStats> {
-    const [stats] = await db.insert(userStats).values(statsData).returning();
-    return stats;
+    const result = await db
+      .insert(userStats)
+      .values(statsData)
+      .onConflictDoNothing({ target: userStats.userId })
+      .returning();
+    if (result.length > 0) {
+      return result[0];
+    }
+    const [existingStats] = await db.select().from(userStats).where(eq(userStats.userId, statsData.userId));
+    return existingStats;
   }
 
   async updateUserStats(userId: string, updates: Partial<UserStats>): Promise<void> {
