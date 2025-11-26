@@ -80,7 +80,7 @@ export default function Landing() {
       </section>
 
       {/* CTA Section Below Hero */}
-      <section ref={ctaSectionRef} className="pt-16 pb-8 px-4 bg-background">
+      <section ref={ctaSectionRef} className="pt-16 pb-4 px-4 bg-background">
         <div className="text-center max-w-4xl mx-auto">
           <p className="text-xl md:text-2xl text-foreground mb-8" data-testid="text-hero-subtitle">
             Upload your screenplay, review others, and get yours reviewed. Earn kudos and real money when your script shines.
@@ -110,7 +110,7 @@ export default function Landing() {
       </section>
 
       {/* How It Works - Cinema Steps */}
-      <section className="pt-12 pb-24 px-4">
+      <section className="pt-6 pb-24 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <div className="flex items-center justify-center gap-3 mb-4">
