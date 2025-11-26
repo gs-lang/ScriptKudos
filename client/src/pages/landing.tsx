@@ -4,6 +4,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Film, Clapperboard, Star, Sparkles, Trophy, DollarSign, Wallet, Camera, ArrowRight, Check } from "lucide-react";
 import logoImage from "@assets/generated_images/hollywood_typewriter_oscar_logo.png";
 import heroImage from "@assets/generated_images/hollywood_premiere_hero_image.png";
+import clapperboardIcon from "@assets/generated_images/mid-century_film_clapperboard_icon.png";
+import filmReelIcon from "@assets/generated_images/mid-century_film_reel_icon.png";
+import trophyIcon from "@assets/generated_images/mid-century_trophy_award_icon.png";
 
 export default function Landing() {
   return (
@@ -78,7 +81,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <div className="flex items-center justify-center gap-3 mb-4">
-              <Clapperboard className="w-8 h-8 text-primary" />
+              <img src={clapperboardIcon} alt="Clapperboard" className="w-8 h-8" />
             </div>
             <h2 className="text-2xl md:text-3xl font-semibold" data-testid="text-how-it-works">
               Your Path to the Spotlight
@@ -90,7 +93,7 @@ export default function Landing() {
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/50 via-primary to-primary/50" />
               <CardContent className="pt-12 pb-8 px-6">
                 <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Film className="w-8 h-8 text-primary" />
+                  <img src={filmReelIcon} alt="Film" className="w-8 h-8" />
                 </div>
                 <h3 className="text-xl font-semibold mb-4">Act I: Submit</h3>
                 <p className="text-muted-foreground">
@@ -129,7 +132,7 @@ export default function Landing() {
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/50 via-primary to-primary/50" />
               <CardContent className="pt-12 pb-8 px-6">
                 <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Trophy className="w-8 h-8 text-primary" />
+                  <img src={trophyIcon} alt="Trophy" className="w-8 h-8" />
                 </div>
                 <h3 className="text-xl font-semibold mb-4">Act IV: Triumph</h3>
                 <p className="text-muted-foreground">
