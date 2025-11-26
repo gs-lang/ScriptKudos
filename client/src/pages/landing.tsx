@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Film, Clapperboard, Star, Sparkles, Trophy, DollarSign, Wallet, Camera, ArrowRight, Check } from "lucide-react";
 import logoImage from "@assets/generated_images/hollywood_typewriter_oscar_logo.png";
-import heroImage from "@assets/generated_images/mid-century_hollywood_sign_with_sunset.png";
+import heroImage from "@assets/generated_images/hollywood_sign_pastel_sunset.png";
 import clapperboardIcon from "@assets/generated_images/mid-century_film_clapperboard_icon.png";
 import filmReelIcon from "@assets/generated_images/mid-century_film_reel_icon.png";
 import trophyIcon from "@assets/generated_images/mid-century_trophy_award_icon.png";
