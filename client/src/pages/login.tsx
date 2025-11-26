@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
-import logoImage from "@assets/generated_images/typewriter_typing_dollar_signs_logo.png";
+import logoImage from "@assets/generated_images/black_gold_typewriter_logo.png";
 
 export default function Login() {
   const [, setLocation] = useLocation();
