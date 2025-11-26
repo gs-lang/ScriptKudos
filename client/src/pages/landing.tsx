@@ -341,28 +341,29 @@ export default function Landing() {
 
       {/* CTA Section - Premiere Night */}
       <section className="py-24 px-4 relative overflow-hidden">
-        {/* Spotlight effects */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
+        {/* Retro California gradient background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#7ECEC8]/30 via-[#F4A261]/20 to-[#E76F51]/30" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#E9C46A]/20 via-transparent to-transparent" />
         
         <div className="max-w-4xl mx-auto text-center relative">
-          <div className="flex items-center justify-center gap-2 mb-6">
-            <Star className="w-5 h-5 text-primary fill-primary" />
-            <Star className="w-6 h-6 text-primary fill-primary" />
-            <Star className="w-5 h-5 text-primary fill-primary" />
+          <div className="flex items-center justify-center gap-3 mb-6">
+            <img src={starIcon} alt="" className="w-8 h-8" />
+            <img src={starIcon} alt="" className="w-10 h-10" />
+            <img src={starIcon} alt="" className="w-8 h-8" />
           </div>
-          <h2 className="text-2xl md:text-3xl font-semibold mb-4">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-[#E76F51] via-[#F4A261] to-[#E9C46A] bg-clip-text text-transparent">
             Ready for Your Premiere?
           </h2>
-          <p className="text-xl md:text-2xl font-medium text-primary mb-6">
+          <p className="text-xl md:text-2xl font-semibold mb-6 bg-gradient-to-r from-[#7ECEC8] to-[#F4A261] bg-clip-text text-transparent">
             Bet on yourself. Build your community.
           </p>
-          <p className="text-lg text-muted-foreground mb-8">
+          <p className="text-lg text-foreground/80 mb-8 max-w-2xl mx-auto">
             Join a community of screenwriters dedicated to celebrating great storytelling. Write something exceptional. Get the recognition you deserve.
           </p>
           <Link href="/signup">
             <Button
               size="lg"
-              className="text-lg px-8 gap-2"
+              className="text-lg px-8 gap-2 bg-gradient-to-r from-[#E76F51] to-[#F4A261] hover:from-[#E76F51]/90 hover:to-[#F4A261]/90 border-0 shadow-lg"
               data-testid="button-cta-signup"
             >
               <Clapperboard className="w-5 h-5" />
@@ -373,20 +374,23 @@ export default function Landing() {
       </section>
 
       {/* Founder Section */}
-      <section className="py-16 px-4 bg-card border-t border-b">
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="py-16 px-4 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-t from-[#7ECEC8]/20 via-transparent to-[#E9C46A]/10" />
+        <div className="max-w-4xl mx-auto text-center relative">
           <Dialog>
             <DialogTrigger asChild>
               <div className="cursor-pointer group">
-                <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                  <User className="w-12 h-12 text-primary" />
+                <div className="w-28 h-28 mx-auto mb-6 rounded-full bg-gradient-to-br from-[#F4A261] to-[#E76F51] p-1 group-hover:from-[#E9C46A] group-hover:to-[#F4A261] transition-all shadow-lg">
+                  <div className="w-full h-full rounded-full bg-card flex items-center justify-center">
+                    <User className="w-12 h-12 text-[#F4A261]" />
+                  </div>
                 </div>
-                <h3 className="text-xl font-semibold mb-2">Meet Our Founder</h3>
-                <p className="text-lg text-primary font-medium mb-4">Greg Silverman</p>
-                <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
+                <h3 className="text-2xl font-bold mb-2 bg-gradient-to-r from-[#E76F51] to-[#F4A261] bg-clip-text text-transparent">Meet Our Founder</h3>
+                <p className="text-xl font-semibold mb-4 text-[#7ECEC8]">Greg Silverman</p>
+                <p className="text-foreground/70 mb-6 max-w-2xl mx-auto">
                   From creative executive to running Stampede Ventures — discover why Greg created ScriptKudos as a home for screenwriters everywhere.
                 </p>
-                <Button size="lg" className="gap-2" data-testid="button-about-founder">
+                <Button size="lg" className="gap-2 bg-gradient-to-r from-[#7ECEC8] to-[#F4A261] hover:from-[#7ECEC8]/90 hover:to-[#F4A261]/90 border-0 shadow-lg" data-testid="button-about-founder">
                   Read His Message
                 </Button>
               </div>
@@ -423,13 +427,13 @@ export default function Landing() {
       </section>
 
       {/* Footer */}
-      <footer className="py-8 px-4 border-t">
+      <footer className="py-10 px-4 bg-gradient-to-r from-[#7ECEC8]/10 via-[#F4A261]/10 to-[#E76F51]/10 border-t border-[#F4A261]/20">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <img src={logoImage} alt="ScriptKudos Logo" className="w-8 h-8" />
-            <span className="font-semibold">ScriptKudos</span>
+          <div className="flex items-center gap-3">
+            <img src={logoImage} alt="ScriptKudos Logo" className="w-10 h-10" />
+            <span className="font-bold text-xl bg-gradient-to-r from-[#E76F51] to-[#F4A261] bg-clip-text text-transparent">ScriptKudos</span>
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm font-medium text-[#7ECEC8]">
             Where screenwriters earn their standing ovation
           </p>
         </div>
