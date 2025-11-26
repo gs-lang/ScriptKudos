@@ -16,8 +16,7 @@ export default function Landing() {
       {/* Navigation */}
       <nav className="absolute top-0 left-0 right-0 z-20 px-4 py-6">
         <div className="max-w-7xl mx-auto flex flex-col items-center gap-4">
-          <div className="flex items-center gap-3">
-            <img src={logoImage} alt="Scriptkudos Logo" className="w-15 h-15" />
+          <div className="flex items-center">
             <span className="font-bold text-4xl text-white drop-shadow-lg">Scriptkudos</span>
           </div>
           <div className="flex items-center gap-3">
