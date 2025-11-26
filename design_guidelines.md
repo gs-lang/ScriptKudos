@@ -144,7 +144,7 @@ Custom Hollywood-inspired logo featuring typewriter merged with Oscar statuette 
 
 ### Landing Page (Marketing)
 1. Hero: 60vh with background image, headline "Share Your Story, Earn Recognition", CTA "Get Started", subtitle explaining kudos system
-2. How It Works: 3-step process cards (Upload → Review → Get Discovered)
+2. How It Works: 3-step process cards (Upload → Review → Get Read)
 3. Value Props: 2-column grid explaining fair review system and community building
 4. CTA Section: Strong final call-to-action with signup prompt
 
