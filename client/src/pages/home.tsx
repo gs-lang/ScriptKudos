@@ -344,38 +344,6 @@ export default function Home() {
               </CardContent>
             </Card>
 
-            <Card data-testid="card-earnings-summary">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <DollarSign className="w-5 h-5" />
-                  Earnings Summary
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex justify-between items-center py-2 border-b">
-                  <span className="text-sm text-muted-foreground">Total Kudos Earned</span>
-                  <span className="font-semibold flex items-center gap-1">
-                    <Award className="w-4 h-4 text-yellow-500" />
-                    {userStats?.totalKudosReceived || 0}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center py-2 border-b">
-                  <span className="text-sm text-muted-foreground">Already Cashed Out</span>
-                  <span className="font-medium">${userStats?.kudosCashedOut || 0}</span>
-                </div>
-                <div className="flex justify-between items-center py-2">
-                  <span className="text-sm font-medium">Available to Withdraw</span>
-                  <span className="text-lg font-bold text-green-600">${availableBalance}</span>
-                </div>
-                {availableBalance > 0 && (
-                  <Link href="/wallet">
-                    <Button size="sm" className="w-full mt-2" data-testid="button-cash-out">
-                      Cash Out Now
-                    </Button>
-                  </Link>
-                )}
-              </CardContent>
-            </Card>
           </div>
         </div>
       </div>
