@@ -9,18 +9,15 @@ ScriptKudos is a screenplay review platform where writers earn kudos to unlock s
 ### Writer Flow
 1. **Pay to Upload**: Writers pay $75 via Stripe to unlock the ability to upload a screenplay
 2. **Upload Script**: After payment, writers upload their screenplay and receive 50 kudos to distribute. Script enters "pending_review" status
-3. **Distribute Kudos**: Writers distribute all 50 kudos to other scripts (1-10 kudos per review). Can give all 50 to one amazing script or spread across many. Cannot review own scripts
+3. **Distribute Kudos**: Writers distribute all 50 kudos to other scripts (2-10 kudos per review). Can give all 50 to one amazing script or spread across many. Cannot review own scripts
 4. **Activation**: Once a writer distributes all 50 kudos (reaching 0 remaining), their oldest pending script becomes active and visible to the community
 5. **Recognition**: Active scripts can receive kudos from other writers, building reputation
 6. **Kudos-to-Cash**: Kudos can be exchanged 1:1 for dollars at any time via the Wallet page
 7. **Multiple Scripts**: Writers can upload multiple scripts. Each script requires its own $75 payment + distributing 50 kudos to activate
 
-### Reader Flow (Pay-to-Read)
-1. **Buy Kudos**: Readers can purchase kudos on the Wallet page at $1 per kudos (minimum 5, maximum 1000)
-2. **Unlock Scripts**: To read a script, readers pay 50% of the script's average kudos rating (minimum 5 kudos)
-3. **Access Granted**: Once purchased, readers have permanent access to the script
-4. **Tip Writers**: After reading, readers can optionally tip additional kudos (1-100) to show appreciation
-5. **Writer Receives**: All kudos spent on access and tips go directly to the script's writer
+### Access Control
+- **Writers Only**: Only users who have paid $75 and uploaded a screenplay can read and review other scripts
+- **No Pay-to-Read**: Casual readers cannot purchase access - you must be a contributing writer to read scripts
 
 ## Technical Stack
 
@@ -63,16 +60,6 @@ ScriptKudos is a screenplay review platform where writers earn kudos to unlock s
 ### UserStats
 - userId, kudosToDistribute, reviewsCompleted
 - scriptsUploaded, totalKudosReceived, kudosCashedOut
-- purchasedKudos, spentKudos (for readers)
-
-### KudosPurchases
-- id, userId, stripeSessionId, stripePaymentIntentId
-- kudosAmount, dollarAmount (in cents)
-- status (pending, completed, failed), createdAt, completedAt
-
-### ScriptAccess
-- id, userId, scriptId, kudosPaid
-- createdAt
 
 ### PayoutRequests
 - id, userId, kudosAmount, dollarAmount
@@ -122,8 +109,8 @@ ScriptKudos is a screenplay review platform where writers earn kudos to unlock s
 - **Upload** (`/upload`): Script upload form with file uploader
 - **Review** (`/review`): Random script assignment page for kudos distribution
 - **Browse** (`/browse`): Grid of active scripts with search, genre filters, and sorting (legacy, for direct access)
-- **Read** (`/read/:id`): Script reader with iframe viewer, review panel, and kudos distribution
-- **Wallet** (`/wallet`): Kudos-to-cash conversion at $1 per kudos with payout history
+- **Read** (`/read/:id`): Script reader with iframe viewer and review panel (writers only)
+- **Wallet** (`/wallet`): Cash out earned kudos at $1 per kudos with payout history
 - **Leaderboard** (`/leaderboard`): Trending scripts and top writers rankings
 
 ## Design Guidelines
@@ -161,12 +148,11 @@ ScriptKudos is a screenplay review platform where writers earn kudos to unlock s
   - Uses transactional flow to prevent double-spending or race conditions
   - Payment verification validates session ownership before marking complete
   - Script creation atomically consumes payment and updates stats
-- 2024-11-25: Added pay-to-read feature for casual readers
-  - Buy kudos via Stripe checkout ($1 per kudos, min 5, max 1000)
-  - Paywall on read page shows access price (50% of average kudos, min 5)
-  - Writers with pending reviews get free access for reviewing
-  - Tip functionality allows readers to send additional kudos after reading
-  - All transactions use row-level locking to prevent double-spending
+- 2024-11-29: Removed pay-to-read feature - Writers only access
+  - Only users who have uploaded a screenplay can read and review scripts
+  - Removed kudos purchase functionality from Wallet page
+  - Removed paywall and tip functionality from Read page
+  - Simplified access control: writers can read all active scripts
 - 2024-11-25: Replaced Replit Auth with traditional email/password authentication
   - Uses bcrypt with 12 salt rounds for secure password hashing
   - Session regeneration on login/register to prevent session fixation

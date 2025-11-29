@@ -10,12 +10,12 @@ import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Award, FileText, Send, Download, ExternalLink, Lock, Coins, Heart, Loader2 } from "lucide-react";
+import { ArrowLeft, Award, FileText, Send, Download, ExternalLink, Lock, Loader2 } from "lucide-react";
 import { useLocation, Link } from "wouter";
 import type { Script, User, UserStats, Review } from "@shared/schema";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import { MessageSquare, Star } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import starIcon from "@assets/generated_images/retro_california_star_icon.png";
 
 type ScriptWithUser = Script & { user: User };
@@ -26,12 +26,7 @@ type AccessInfo = {
   isWriter?: boolean;
   canReview?: boolean;
   hasReviewed?: boolean;
-  price: number;
-};
-type KudosBalance = {
-  availableKudos: number;
-  purchasedKudos: number;
-  spentKudos: number;
+  message?: string;
 };
 
 export default function ReadPage({ params }: { params: { id: string } }) {
@@ -41,8 +36,6 @@ export default function ReadPage({ params }: { params: { id: string } }) {
   const queryClient = useQueryClient();
   const [kudosValue, setKudosValue] = useState([5]);
   const [reviewText, setReviewText] = useState("");
-  const [tipAmount, setTipAmount] = useState([5]);
-  const [showTipPanel, setShowTipPanel] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -62,7 +55,7 @@ export default function ReadPage({ params }: { params: { id: string } }) {
     enabled: isAuthenticated && !!params.id,
   });
 
-  const { data: accessInfo, isLoading: accessLoading, refetch: refetchAccess } = useQuery<AccessInfo>({
+  const { data: accessInfo, isLoading: accessLoading } = useQuery<AccessInfo>({
     queryKey: ["/api/scripts", params.id, "access"],
     enabled: isAuthenticated && !!params.id,
   });
@@ -72,66 +65,9 @@ export default function ReadPage({ params }: { params: { id: string } }) {
     enabled: isAuthenticated,
   });
 
-  const { data: kudosBalance, refetch: refetchBalance } = useQuery<KudosBalance>({
-    queryKey: ["/api/kudos/balance"],
-    enabled: isAuthenticated,
-  });
-
   const { data: reviews } = useQuery<ReviewWithUser[]>({
     queryKey: ["/api/scripts", params.id, "reviews"],
     enabled: isAuthenticated && !!params.id && accessInfo?.hasAccess,
-  });
-
-  const purchaseAccessMutation = useMutation({
-    mutationFn: async () => {
-      return await apiRequest("POST", `/api/scripts/${params.id}/purchase-access`, {});
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/scripts", params.id, "access"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/kudos/balance"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
-      toast({
-        title: "Access granted!",
-        description: "You can now read this screenplay.",
-      });
-      refetchAccess();
-      refetchBalance();
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Purchase failed",
-        description: error.message || "Failed to purchase access",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const tipMutation = useMutation({
-    mutationFn: async (kudosAmount: number) => {
-      return await apiRequest("POST", `/api/scripts/${params.id}/tip`, { kudosAmount });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/kudos/balance"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
-      queryClient.invalidateQueries({
-        predicate: (query) => {
-          const key = query.queryKey[0];
-          return typeof key === "string" && key.startsWith("/api/scripts");
-        },
-      });
-      toast({
-        title: "Tip sent!",
-        description: `You tipped ${tipAmount[0]} kudos to the writer.`,
-      });
-      setShowTipPanel(false);
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Tip failed",
-        description: error.message || "Failed to send tip",
-        variant: "destructive",
-      });
-    },
   });
 
   const submitReviewMutation = useMutation({
@@ -152,7 +88,7 @@ export default function ReadPage({ params }: { params: { id: string } }) {
         title: "Review submitted!",
         description: `You distributed ${kudosValue[0]} kudos to this script.`,
       });
-      setLocation("/browse");
+      setLocation("/review");
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
@@ -192,10 +128,6 @@ export default function ReadPage({ params }: { params: { id: string } }) {
     });
   };
 
-  const handleTip = () => {
-    tipMutation.mutate(tipAmount[0]);
-  };
-
   if (authLoading || !isAuthenticated) {
     return null;
   }
@@ -233,9 +165,6 @@ export default function ReadPage({ params }: { params: { id: string } }) {
   const canReview = accessInfo?.canReview;
   const hasAccess = accessInfo?.hasAccess;
   const isOwner = accessInfo?.isOwner;
-  const price = accessInfo?.price || 0;
-  const canAffordAccess = (kudosBalance?.availableKudos || 0) >= price;
-  const canTip = (kudosBalance?.availableKudos || 0) >= tipAmount[0];
 
   return (
     <div className="min-h-screen bg-background">
@@ -295,83 +224,45 @@ export default function ReadPage({ params }: { params: { id: string } }) {
           </div>
         </div>
 
-        {/* Paywall - Show if user doesn't have access */}
-        {!hasAccess && (
-          <Card className="max-w-2xl mx-auto" data-testid="card-paywall">
+        {/* Writer-Only Gate - Show if user is not a writer */}
+        {!hasAccess && !isWriter && (
+          <Card className="max-w-2xl mx-auto" data-testid="card-writer-only">
             <CardHeader className="text-center">
               <Lock className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-              <CardTitle className="text-2xl">Unlock This Screenplay</CardTitle>
+              <CardTitle className="text-2xl">Writers Only</CardTitle>
               <CardDescription className="text-base">
-                Pay with kudos to read this script and support the writer
+                Only writers who have uploaded a screenplay can read and review scripts.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="bg-primary/10 rounded-lg p-6 text-center">
-                <p className="text-sm text-muted-foreground mb-2">Access Price</p>
-                <div className="flex items-center justify-center gap-2">
-                  <Coins className="w-8 h-8 text-primary" />
-                  <span className="text-4xl font-bold text-primary" data-testid="text-access-price">{price}</span>
-                  <span className="text-lg text-muted-foreground">kudos</span>
-                </div>
-                <p className="text-sm text-muted-foreground mt-2">
-                  (50% of average rating)
-                </p>
-              </div>
-
-              <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
-                <span className="text-muted-foreground">Your Kudos Balance</span>
-                <span className="font-bold text-lg" data-testid="text-user-kudos-balance">
-                  {kudosBalance?.availableKudos || 0} kudos
-                </span>
-              </div>
-
-              {canAffordAccess ? (
-                <Button
-                  onClick={() => purchaseAccessMutation.mutate()}
-                  disabled={purchaseAccessMutation.isPending}
-                  className="w-full"
-                  size="lg"
-                  data-testid="button-purchase-access"
-                >
-                  {purchaseAccessMutation.isPending ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Unlocking...
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="w-4 h-4 mr-2" />
-                      Unlock for {price} Kudos
-                    </>
-                  )}
-                </Button>
-              ) : (
-                <div className="space-y-4">
-                  <p className="text-center text-destructive">
-                    You need {price - (kudosBalance?.availableKudos || 0)} more kudos
-                  </p>
-                  <Button
-                    asChild
-                    className="w-full"
-                    size="lg"
-                    data-testid="button-buy-kudos"
-                  >
-                    <Link href="/wallet">
-                      <Coins className="w-4 h-4 mr-2" />
-                      Buy Kudos
-                    </Link>
-                  </Button>
-                </div>
-              )}
-
-              <p className="text-xs text-muted-foreground text-center">
-                Kudos go directly to the writer. You can tip more after reading.
+            <CardContent className="space-y-6 text-center">
+              <p className="text-muted-foreground">
+                To become a writer on ScriptKudos, you need to:
               </p>
+              <ol className="text-left space-y-3 max-w-sm mx-auto">
+                <li className="flex items-start gap-3">
+                  <span className="flex-shrink-0 w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-bold">1</span>
+                  <span>Pay the $75 upload fee</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="flex-shrink-0 w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-bold">2</span>
+                  <span>Upload your screenplay</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="flex-shrink-0 w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-bold">3</span>
+                  <span>Distribute your 50 kudos to other writers</span>
+                </li>
+              </ol>
+              <Button asChild size="lg" className="mt-4" data-testid="button-get-started">
+                <Link href="/upload">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Get Started - Upload a Screenplay
+                </Link>
+              </Button>
             </CardContent>
           </Card>
         )}
 
-        {/* Main Content - Show if user has access */}
+        {/* Main Content - Show if user has access (is a writer or owner) */}
         {hasAccess && (
           <div className="grid lg:grid-cols-3 gap-8">
             {/* Script Content */}
@@ -564,95 +455,24 @@ export default function ReadPage({ params }: { params: { id: string } }) {
                 </Card>
               )}
 
-              {/* Tip Panel - For readers who purchased access (not writers reviewing, not owners) */}
-              {!isOwner && !canReview && (
-                <Card data-testid="card-tip-panel">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Heart className="w-5 h-5 text-primary" />
-                      Enjoyed this screenplay?
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <p className="text-sm text-muted-foreground">
-                      Show your appreciation by tipping the writer with kudos.
-                    </p>
-                    
-                    <div className="p-4 bg-muted/50 rounded-lg">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm">Your Kudos Balance</span>
-                        <span className="font-bold">{kudosBalance?.availableKudos || 0}</span>
-                      </div>
+              {/* Already Reviewed - For writers who have already reviewed */}
+              {isWriter && accessInfo?.hasReviewed && !canReview && !isOwner && (
+                <Card data-testid="card-already-reviewed">
+                  <CardContent className="pt-6">
+                    <div className="text-center">
+                      <Award className="w-12 h-12 mx-auto mb-4 text-green-600" />
+                      <p className="font-semibold">You've reviewed this script</p>
+                      <p className="text-sm text-muted-foreground mt-2">
+                        Thank you for contributing to the community!
+                      </p>
                     </div>
-
-                    {!showTipPanel ? (
-                      <Button
-                        onClick={() => setShowTipPanel(true)}
-                        variant="outline"
-                        className="w-full"
-                        data-testid="button-show-tip"
-                      >
-                        <Heart className="w-4 h-4 mr-2" />
-                        Leave a Tip
-                      </Button>
-                    ) : (
-                      <div className="space-y-4">
-                        <div className="space-y-3">
-                          <Label className="text-base">Tip Amount (1-100 kudos)</Label>
-                          <div className="flex items-center gap-4">
-                            <Slider
-                              value={tipAmount}
-                              onValueChange={setTipAmount}
-                              min={1}
-                              max={Math.min(100, kudosBalance?.availableKudos || 0)}
-                              step={1}
-                              className="flex-1"
-                              data-testid="slider-tip"
-                            />
-                            <div className="w-16 text-center">
-                              <span className="text-2xl font-bold text-primary" data-testid="text-tip-value">
-                                {tipAmount[0]}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex gap-2">
-                          <Button
-                            onClick={() => setShowTipPanel(false)}
-                            variant="outline"
-                            className="flex-1"
-                          >
-                            Cancel
-                          </Button>
-                          <Button
-                            onClick={handleTip}
-                            disabled={!canTip || tipMutation.isPending}
-                            className="flex-1"
-                            data-testid="button-send-tip"
-                          >
-                            {tipMutation.isPending ? (
-                              <>
-                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                Sending...
-                              </>
-                            ) : (
-                              <>
-                                <Heart className="w-4 h-4 mr-2" />
-                                Send Tip
-                              </>
-                            )}
-                          </Button>
-                        </div>
-                      </div>
-                    )}
                   </CardContent>
                 </Card>
               )}
 
               {/* Owner Badge */}
               {isOwner && (
-                <Card>
+                <Card data-testid="card-owner-badge">
                   <CardContent className="pt-6">
                     <div className="text-center">
                       <Award className="w-12 h-12 mx-auto mb-4 text-primary" />

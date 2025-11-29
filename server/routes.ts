@@ -275,127 +275,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Kudos purchase routes
-  app.get("/api/kudos/balance", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.id;
-      const availableKudos = await storage.getAvailablePurchasedKudos(userId);
-      const stats = await storage.getUserStats(userId);
-      res.json({
-        availableKudos,
-        purchasedKudos: stats?.purchasedKudos || 0,
-        spentKudos: stats?.spentKudos || 0,
-      });
-    } catch (error) {
-      console.error("Error fetching kudos balance:", error);
-      res.status(500).json({ message: "Failed to fetch kudos balance" });
-    }
-  });
-
-  app.post("/api/kudos/purchase/create-checkout", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.id;
-      const { kudosAmount } = req.body;
-
-      if (!kudosAmount || kudosAmount < 5 || kudosAmount > 1000) {
-        return res.status(400).json({ message: "Kudos amount must be between 5 and 1000" });
-      }
-
-      const stripe = await getUncachableStripeClient();
-      const baseUrl = `${req.protocol}://${req.get('host')}`;
-      const dollarAmount = kudosAmount * 100; // $1 per kudos in cents
-
-      const session = await stripe.checkout.sessions.create({
-        payment_method_types: ['card'],
-        line_items: [
-          {
-            price_data: {
-              currency: 'usd',
-              product_data: {
-                name: `${kudosAmount} Kudos`,
-                description: 'Use kudos to read and rate screenplays',
-              },
-              unit_amount: dollarAmount,
-            },
-            quantity: 1,
-          },
-        ],
-        mode: 'payment',
-        success_url: `${baseUrl}/wallet?kudos_success=true&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${baseUrl}/wallet?kudos_cancelled=true`,
-        metadata: {
-          userId,
-          type: 'kudos_purchase',
-          kudosAmount: kudosAmount.toString(),
-        },
-      });
-
-      await storage.createKudosPurchase({
-        userId,
-        stripeSessionId: session.id,
-        kudosAmount,
-        dollarAmount,
-        status: "pending",
-      });
-
-      res.json({ checkoutUrl: session.url, sessionId: session.id });
-    } catch (error) {
-      console.error("Error creating kudos checkout:", error);
-      res.status(500).json({ message: "Failed to create checkout session" });
-    }
-  });
-
-  app.post("/api/kudos/purchase/verify", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.id;
-      const { sessionId } = req.body;
-
-      if (!sessionId) {
-        return res.status(400).json({ message: "Session ID required" });
-      }
-
-      const existingPurchase = await storage.getKudosPurchaseBySessionId(sessionId);
-      if (!existingPurchase) {
-        return res.status(404).json({ message: "Purchase record not found" });
-      }
-      if (existingPurchase.userId !== userId) {
-        return res.status(403).json({ message: "Purchase does not belong to this user" });
-      }
-      if (existingPurchase.status !== "pending") {
-        return res.json({ success: true, message: "Purchase already verified" });
-      }
-
-      const stripe = await getUncachableStripeClient();
-      const session = await stripe.checkout.sessions.retrieve(sessionId);
-
-      if (session.metadata?.userId !== userId) {
-        return res.status(403).json({ message: "Session does not belong to this user" });
-      }
-
-      if (session.payment_status === 'paid') {
-        const kudosAmount = parseInt(session.metadata?.kudosAmount || "0");
-        const result = await storage.completeKudosPurchase(
-          sessionId,
-          session.payment_intent as string,
-          userId,
-          kudosAmount
-        );
-
-        if (result.success) {
-          res.json({ success: true, message: "Purchase verified", kudosAmount });
-        } else {
-          res.status(400).json({ success: false, message: result.error });
-        }
-      } else {
-        res.json({ success: false, message: "Payment not completed" });
-      }
-    } catch (error) {
-      console.error("Error verifying kudos purchase:", error);
-      res.status(500).json({ message: "Failed to verify purchase" });
-    }
-  });
-
-  // Script access routes
+  // Script access routes - Writers only (must have uploaded a script)
   app.get("/api/scripts/:id/access", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
@@ -408,100 +288,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Script owners always have access
       if (script.userId === userId) {
-        return res.json({ hasAccess: true, isOwner: true, price: 0 });
+        return res.json({ hasAccess: true, isOwner: true });
       }
 
-      // Check if user is a writer with pending reviews (free access for reviewing)
+      // Only writers (users who have uploaded a script) can access other scripts
       const userStats = await storage.getUserStats(userId);
       const isWriter = userStats && userStats.scriptsUploaded > 0;
-      const hasPendingReviews = userStats && userStats.kudosToDistribute > 0;
 
-      // Writers who still have kudos to distribute get free access for reviewing
-      if (isWriter && hasPendingReviews) {
-        const hasReviewed = await storage.hasUserReviewedScript(userId, scriptId);
+      if (!isWriter) {
         return res.json({
-          hasAccess: true,
-          isWriter: true,
-          canReview: !hasReviewed,
-          hasReviewed,
-          price: 0,
+          hasAccess: false,
+          isWriter: false,
+          message: "Only writers can read scripts. Upload a screenplay to get started.",
         });
       }
 
-      // Check if user has purchased access
-      const hasAccess = await storage.hasScriptAccess(userId, scriptId);
-      const price = await storage.getScriptAccessPrice(scriptId);
+      // Writers have access to all active scripts
+      const hasReviewed = await storage.hasUserReviewedScript(userId, scriptId);
+      const canReview = userStats.kudosToDistribute > 0 && !hasReviewed;
 
       res.json({
-        hasAccess,
+        hasAccess: true,
         isOwner: false,
-        isWriter: !!isWriter,
-        price: hasAccess ? 0 : price,
+        isWriter: true,
+        canReview,
+        hasReviewed,
       });
     } catch (error) {
       console.error("Error checking script access:", error);
       res.status(500).json({ message: "Failed to check script access" });
-    }
-  });
-
-  app.post("/api/scripts/:id/purchase-access", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.id;
-      const scriptId = req.params.id;
-
-      const script = await storage.getScript(scriptId);
-      if (!script) {
-        return res.status(404).json({ message: "Script not found" });
-      }
-
-      // Can't purchase access to own script
-      if (script.userId === userId) {
-        return res.status(400).json({ message: "You already own this script" });
-      }
-
-      const price = await storage.getScriptAccessPrice(scriptId);
-      const result = await storage.purchaseScriptAccess(userId, scriptId, price);
-
-      if (result.success) {
-        res.json({ success: true, kudosPaid: price });
-      } else {
-        res.status(400).json({ success: false, message: result.error });
-      }
-    } catch (error) {
-      console.error("Error purchasing script access:", error);
-      res.status(500).json({ message: "Failed to purchase access" });
-    }
-  });
-
-  app.post("/api/scripts/:id/tip", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.id;
-      const scriptId = req.params.id;
-      const { kudosAmount } = req.body;
-
-      if (!kudosAmount || kudosAmount < 1 || kudosAmount > 100) {
-        return res.status(400).json({ message: "Tip amount must be between 1 and 100 kudos" });
-      }
-
-      const script = await storage.getScript(scriptId);
-      if (!script) {
-        return res.status(404).json({ message: "Script not found" });
-      }
-
-      if (script.userId === userId) {
-        return res.status(400).json({ message: "Cannot tip your own script" });
-      }
-
-      const result = await storage.tipScript(userId, scriptId, kudosAmount);
-
-      if (result.success) {
-        res.json({ success: true, kudosTipped: kudosAmount });
-      } else {
-        res.status(400).json({ success: false, message: result.error });
-      }
-    } catch (error) {
-      console.error("Error tipping script:", error);
-      res.status(500).json({ message: "Failed to send tip" });
     }
   });
 
