@@ -116,11 +116,45 @@ export default function ReviewPage() {
     return null;
   }
 
+  const scriptsUploaded = userStats?.scriptsUploaded || 0;
   const kudosRemaining = userStats?.kudosToDistribute || 0;
   const kudosDistributed = 50 - kudosRemaining;
   const canDistribute = kudosRemaining >= kudosValue[0];
   const remainingAfter = kudosRemaining - kudosValue[0];
   const showNoScripts = noScriptsAvailable || scriptError || (!scriptLoading && !assignedScript && !nextScriptResponse);
+
+  // User must be a writer (have uploaded a script) to review
+  if (!statsLoading && scriptsUploaded === 0) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          <Link href="/">
+            <Button variant="ghost" className="mb-4" data-testid="button-back-home">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Dashboard
+            </Button>
+          </Link>
+          
+          <Card className="text-center py-12">
+            <CardContent>
+              <FileText className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+              <h2 className="text-2xl font-bold mb-2">Upload a Script First</h2>
+              <p className="text-muted-foreground mb-6">
+                You need to upload your own screenplay before you can review other writers' work.
+                Pay $75 to unlock the upload feature and receive 50 kudos to distribute.
+              </p>
+              <Link href="/upload">
+                <Button data-testid="button-go-upload">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Go to Upload
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   if (kudosRemaining === 0) {
     return (
