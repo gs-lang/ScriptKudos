@@ -12,12 +12,13 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Upload, FileText, CheckCircle2, CreditCard, Award, Loader2 } from "lucide-react";
+import { Upload, FileText, CheckCircle2, CreditCard, Award, Loader2, Share2, Twitter, Linkedin, Facebook } from "lucide-react";
 import { useLocation, useSearch } from "wouter";
 import { insertScriptSchema } from "@shared/schema";
 import { z } from "zod";
 import type { UploadResult } from "@uppy/core";
 import { ObjectUploader } from "@/components/ObjectUploader";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const uploadFormSchema = insertScriptSchema.extend({
   title: z.string().min(1, "Title is required").max(200),
@@ -56,6 +57,8 @@ export default function UploadPage() {
   const [uploadedFilePath, setUploadedFilePath] = useState<string>("");
   const [isSuccess, setIsSuccess] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+  const [uploadedScript, setUploadedScript] = useState<{ title: string; genre: string; logline: string } | null>(null);
+  const [showShareDialog, setShowShareDialog] = useState(false);
 
   const { data: paymentStatus, isLoading: paymentLoading, refetch: refetchPayment } = useQuery<PaymentStatus>({
     queryKey: ["/api/upload-payment/status"],
@@ -162,18 +165,21 @@ export default function UploadPage() {
     mutationFn: async (data: UploadFormData) => {
       return await apiRequest("POST", "/api/scripts", data);
     },
-    onSuccess: () => {
+    onSuccess: (data: any, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/scripts/my-scripts"] });
       queryClient.invalidateQueries({ queryKey: ["/api/user/stats"] });
       queryClient.invalidateQueries({ queryKey: ["/api/upload-payment/status"] });
+      setUploadedScript({
+        title: variables.title,
+        genre: variables.genre,
+        logline: variables.logline,
+      });
       setIsSuccess(true);
+      setShowShareDialog(true);
       toast({
         title: "Script uploaded successfully!",
-        description: "You've received 50 kudos. Distribute them all to activate your script.",
+        description: "You've received 50 kudos. Share your news!",
       });
-      setTimeout(() => {
-        setLocation("/");
-      }, 2000);
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
@@ -261,17 +267,93 @@ export default function UploadPage() {
     return null;
   }
 
+  const generateShareText = () => {
+    if (!uploadedScript) return "";
+    return `I just uploaded my screenplay "${uploadedScript.title}" (${uploadedScript.genre}) to ScriptKudos! 🎬 "I got 50 kudos to distribute to the best scripts. Join the community where writers support writers. #Screenwriting #WritingCommunity`;
+  };
+
+  const shareUrls = {
+    twitter: () => {
+      const text = encodeURIComponent(generateShareText());
+      return `https://twitter.com/intent/tweet?text=${text}&url=${encodeURIComponent("https://scriptkudos.com")}`;
+    },
+    linkedin: () => {
+      const text = encodeURIComponent(generateShareText());
+      return `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent("https://scriptkudos.com")}&summary=${text}`;
+    },
+    facebook: () => {
+      return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent("https://scriptkudos.com")}&quote=${encodeURIComponent(generateShareText())}`;
+    },
+  };
+
   if (isSuccess) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
-        <Card className="max-w-md w-full text-center">
+        <Card className="max-w-md w-full">
           <CardContent className="pt-12 pb-8">
             <CheckCircle2 className="w-16 h-16 mx-auto mb-6 text-primary" />
-            <h2 className="text-2xl font-bold mb-4">Script Uploaded!</h2>
-            <p className="text-muted-foreground mb-4">
-              You've received 50 kudos to distribute. Give them to scripts you love to activate your screenplay.
+            <h2 className="text-2xl font-bold mb-2 text-center">Script Uploaded!</h2>
+            <p className="text-muted-foreground mb-6 text-center">
+              You've received 50 kudos to distribute. Share your news!
             </p>
-            <p className="text-sm text-muted-foreground">Redirecting to dashboard...</p>
+
+            <Dialog open={showShareDialog} onOpenChange={setShowShareDialog}>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <Share2 className="w-5 h-5" />
+                    Share Your Upload
+                  </DialogTitle>
+                  <DialogDescription>
+                    Let your network know you've joined ScriptKudos! Choose a platform to share.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-3">
+                  <div className="bg-muted p-4 rounded-lg mb-4">
+                    <p className="text-sm text-muted-foreground">{generateShareText()}</p>
+                  </div>
+                  <Button
+                    className="w-full justify-start gap-3"
+                    variant="outline"
+                    onClick={() => window.open(shareUrls.twitter(), "_blank")}
+                    data-testid="button-share-twitter"
+                  >
+                    <Twitter className="w-5 h-5" />
+                    Share on Twitter
+                  </Button>
+                  <Button
+                    className="w-full justify-start gap-3"
+                    variant="outline"
+                    onClick={() => window.open(shareUrls.linkedin(), "_blank")}
+                    data-testid="button-share-linkedin"
+                  >
+                    <Linkedin className="w-5 h-5" />
+                    Share on LinkedIn
+                  </Button>
+                  <Button
+                    className="w-full justify-start gap-3"
+                    variant="outline"
+                    onClick={() => window.open(shareUrls.facebook(), "_blank")}
+                    data-testid="button-share-facebook"
+                  >
+                    <Facebook className="w-5 h-5" />
+                    Share on Facebook
+                  </Button>
+                  <div className="border-t pt-3 mt-3">
+                    <Button
+                      className="w-full"
+                      onClick={() => {
+                        setShowShareDialog(false);
+                        setLocation("/");
+                      }}
+                      data-testid="button-go-to-dashboard"
+                    >
+                      Continue to Dashboard
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
           </CardContent>
         </Card>
       </div>
