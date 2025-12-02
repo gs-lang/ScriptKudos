@@ -59,6 +59,10 @@ export interface IStorage {
   getUnusedUploadPayment(userId: string): Promise<UploadPayment | undefined>;
   markUploadPaymentComplete(sessionId: string, paymentIntentId: string): Promise<void>;
   markUploadPaymentUsed(paymentId: string): Promise<void>;
+
+  // Manager dashboard operations
+  getManagerSignups(): Promise<(User & { stats: UserStats | null })[]>;
+  getKudosActivity(): Promise<(Review & { reviewer: User; script: Script & { user: User } })[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -523,6 +527,42 @@ export class DatabaseStorage implements IStorage {
 
       return { success: true, script };
     });
+  }
+
+  // Manager dashboard operations
+  async getManagerSignups(): Promise<(User & { stats: UserStats | null })[]> {
+    const result = await db
+      .select()
+      .from(users)
+      .leftJoin(userStats, eq(users.id, userStats.userId))
+      .orderBy(desc(users.createdAt));
+
+    return result.map((row) => ({
+      ...row.users,
+      stats: row.user_stats ?? null,
+    }));
+  }
+
+  async getKudosActivity(): Promise<(Review & { reviewer: User; script: Script & { user: User } })[]> {
+    const result = await db
+      .select()
+      .from(reviews)
+      .innerJoin(users, eq(reviews.reviewerId, users.id))
+      .innerJoin(scripts, eq(reviews.scriptId, scripts.id))
+      .innerJoin(
+        db.select().from(users).as("script_owner"),
+        sql`script_owner.id = ${scripts.userId}`
+      )
+      .orderBy(desc(reviews.createdAt));
+
+    return result.map((row: any) => ({
+      ...row.reviews,
+      reviewer: row.users,
+      script: {
+        ...row.scripts,
+        user: row.script_owner,
+      },
+    }));
   }
 
 }

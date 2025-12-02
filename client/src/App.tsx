@@ -16,6 +16,7 @@ import ReadPage from "@/pages/read";
 import ReviewPage from "@/pages/review";
 import WalletPage from "@/pages/wallet";
 import LeaderboardPage from "@/pages/leaderboard";
+import ManagerDashboard from "@/pages/manager";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -39,6 +40,7 @@ function Router() {
             <Route path="/read/:id" component={ReadPage} />
             <Route path="/wallet" component={WalletPage} />
             <Route path="/leaderboard" component={LeaderboardPage} />
+            <Route path="/manager" component={ManagerDashboard} />
           </>
         )}
         <Route component={NotFound} />

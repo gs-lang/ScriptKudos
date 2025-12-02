@@ -633,6 +633,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Manager dashboard routes
+  app.get("/api/admin/signups", isAuthenticated, async (req: any, res) => {
+    try {
+      const signups = await storage.getManagerSignups();
+      res.json(signups);
+    } catch (error) {
+      console.error("Error fetching signups:", error);
+      res.status(500).json({ message: "Failed to fetch signups" });
+    }
+  });
+
+  app.get("/api/admin/kudos-activity", isAuthenticated, async (req: any, res) => {
+    try {
+      const activity = await storage.getKudosActivity();
+      res.json(activity);
+    } catch (error) {
+      console.error("Error fetching kudos activity:", error);
+      res.status(500).json({ message: "Failed to fetch kudos activity" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
