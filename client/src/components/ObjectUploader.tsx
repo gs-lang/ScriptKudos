@@ -23,16 +23,18 @@ interface ObjectUploaderProps {
 export function ObjectUploader({
   maxNumberOfFiles = 1,
   maxFileSize = 10485760,
+  allowedFileTypes = [".pdf", ".txt", ".fdx", "application/pdf", "text/plain"],
   onGetUploadParameters,
   onComplete,
   buttonClassName,
   children,
-}: ObjectUploaderProps) {
+}: ObjectUploaderProps & { allowedFileTypes?: string[] }) {
   const [uppy] = useState(() => {
     const instance = new Uppy({
       restrictions: {
         maxNumberOfFiles,
         maxFileSize,
+        allowedFileTypes,
       },
       autoProceed: false,
     });
@@ -44,6 +46,18 @@ export function ObjectUploader({
 
     instance.on("complete", (result) => {
       onComplete?.(result);
+    });
+
+    instance.on("error", (error) => {
+      console.error("Uppy error:", error);
+    });
+
+    instance.on("upload-error", (file, error) => {
+      console.error("Upload error for file:", file?.name, error);
+    });
+
+    instance.on("restriction-failed", (file, error) => {
+      console.error("Restriction failed:", file?.name, error);
     });
 
     return instance;
