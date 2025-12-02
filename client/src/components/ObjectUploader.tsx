@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import Uppy from "@uppy/core";
 import Dashboard from "@uppy/dashboard";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 interface ObjectUploaderProps {
   maxNumberOfFiles?: number;
   maxFileSize?: number;
+  allowedFileTypes?: string[];
   onGetUploadParameters: () => Promise<{
     method: "PUT";
     url: string;
@@ -28,9 +29,13 @@ export function ObjectUploader({
   onComplete,
   buttonClassName,
   children,
-}: ObjectUploaderProps & { allowedFileTypes?: string[] }) {
-  const [uppy] = useState(() => {
-    const instance = new Uppy({
+}: ObjectUploaderProps) {
+  const uppyRef = useRef<Uppy | null>(null);
+  const dashboardRef = useRef<any>(null);
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    const uppy = new Uppy({
       restrictions: {
         maxNumberOfFiles,
         maxFileSize,
@@ -39,45 +44,58 @@ export function ObjectUploader({
       autoProceed: false,
     });
 
-    instance.use(AwsS3, {
+    uppy.use(AwsS3, {
       shouldUseMultipart: false,
       getUploadParameters: onGetUploadParameters,
     });
 
-    instance.on("complete", (result) => {
+    uppy.on("complete", (result) => {
       onComplete?.(result);
     });
 
-    instance.on("error", (error) => {
+    uppy.on("error", (error) => {
       console.error("Uppy error:", error);
     });
 
-    instance.on("upload-error", (file, error) => {
+    uppy.on("upload-error", (file, error) => {
       console.error("Upload error for file:", file?.name, error);
     });
 
-    instance.on("restriction-failed", (file, error) => {
+    uppy.on("restriction-failed", (file, error) => {
       console.error("Restriction failed:", file?.name, error);
     });
 
-    return instance;
-  });
-
-  useEffect(() => {
-    uppy.use(Dashboard, {
+    dashboardRef.current = uppy.use(Dashboard, {
       inline: false,
-      trigger: "#uppy-trigger",
       closeAfterFinish: true,
+      proudlyDisplayPoweredByUppy: false,
     });
+
+    uppyRef.current = uppy;
+    setIsReady(true);
 
     return () => {
       uppy.cancelAll();
     };
-  }, [uppy]);
+  }, []);
+
+  const openDashboard = () => {
+    if (uppyRef.current) {
+      const dashboard = uppyRef.current.getPlugin('Dashboard');
+      if (dashboard) {
+        (dashboard as any).openModal();
+      }
+    }
+  };
 
   return (
     <div>
-      <Button id="uppy-trigger" className={buttonClassName} type="button">
+      <Button 
+        onClick={openDashboard} 
+        className={buttonClassName} 
+        type="button"
+        disabled={!isReady}
+      >
         {children}
       </Button>
     </div>
