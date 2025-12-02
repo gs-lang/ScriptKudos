@@ -112,6 +112,7 @@ ScriptKudos is a screenplay review platform where writers earn kudos to unlock s
 - **Read** (`/read/:id`): Script reader with iframe viewer and review panel (writers only)
 - **Wallet** (`/wallet`): Cash out earned kudos at $1 per kudos with payout history
 - **Leaderboard** (`/leaderboard`): Trending scripts and top writers rankings
+- **Manager** (`/manager`): Admin dashboard showing user signups and kudos distribution activity
 
 ## Design Guidelines
 
@@ -178,6 +179,13 @@ ScriptKudos is a screenplay review platform where writers earn kudos to unlock s
   - Created 8 seed scripts for platform launch
   - Replaced Browse navigation with Review in header/dashboard
   - After reviewing, users automatically get next random script
+- 2024-12-02: Added social media sharing prompts after script upload
+  - Dialog with Twitter, LinkedIn, Facebook share buttons
+  - Pre-filled share text with script title, genre, and hashtags
+- 2024-12-02: Added Manager Dashboard at `/manager`
+  - Shows all user signups with registration timestamps
+  - Displays all kudos distribution activity with reviewer/script/amount details
+  - Summary stats: Total Users, Active Writers, Total Reviews, Kudos Given
 
 ## User Preferences
 
