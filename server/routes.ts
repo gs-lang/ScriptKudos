@@ -123,13 +123,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/scripts/set-file", isAuthenticated, async (req, res) => {
+  app.post("/api/scripts/set-file", isAuthenticated, async (req: any, res) => {
     try {
       if (!req.body.fileURL) {
         return res.status(400).json({ error: "fileURL is required" });
       }
 
-      const userId = (req as any).user.claims.sub;
+      const userId = req.user.id;
       const objectStorageService = new ObjectStorageService();
       const filePath = await objectStorageService.trySetObjectEntityAclPolicy(
         req.body.fileURL,
@@ -147,7 +147,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/objects/:objectPath(*)", isAuthenticated, async (req: any, res) => {
-    const userId = req.user?.claims?.sub;
+    const userId = req.user?.id;
     const objectStorageService = new ObjectStorageService();
     try {
       const objectFile = await objectStorageService.getObjectEntityFile(
