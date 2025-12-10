@@ -241,7 +241,7 @@ export default function ReadPage({ params }: { params: { id: string } }) {
               <ol className="text-left space-y-3 max-w-sm mx-auto">
                 <li className="flex items-start gap-3">
                   <span className="flex-shrink-0 w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-bold">1</span>
-                  <span>Pay the $75 upload fee</span>
+                  <span>Pay the $50 upload fee</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <span className="flex-shrink-0 w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-bold">2</span>

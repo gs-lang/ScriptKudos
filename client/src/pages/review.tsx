@@ -141,7 +141,7 @@ export default function ReviewPage() {
               <h2 className="text-2xl font-bold mb-2">Upload a Script First</h2>
               <p className="text-muted-foreground mb-6">
                 You need to upload your own screenplay before you can review other writers' work.
-                Pay $75 to unlock the upload feature and receive 50 kudos to distribute.
+                Pay $50 to unlock the upload feature and receive 50 kudos to distribute.
               </p>
               <Link href="/upload">
                 <Button data-testid="button-go-upload">

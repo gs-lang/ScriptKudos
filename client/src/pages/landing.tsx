@@ -130,7 +130,7 @@ export default function Landing() {
                 </div>
                 <h3 className="text-xl font-semibold mb-4">Act I: Submit</h3>
                 <p className="text-muted-foreground">
-                  Upload your screenplay, invest $75 in the community, and receive 50 kudos to award other writers.
+                  Upload your screenplay, invest $50 in the community, and receive 50 kudos to award other writers.
                 </p>
               </CardContent>
             </Card>
